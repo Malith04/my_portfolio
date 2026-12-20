@@ -1,25 +1,202 @@
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useScroll, useTransform, MotionValue } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
-import { Calendar, MapPin, Award, Briefcase, GraduationCap } from 'lucide-react'
+import { Calendar, MapPin, Award, Briefcase, GraduationCap, Terminal } from 'lucide-react'
+
+interface ExperienceTheme {
+  indexLabel: string
+  conduit: string
+  border: string
+  glow: string
+  headerWash: string
+  accentText: string
+  pillBg: string
+  dot: string
+  iconBox: string
+}
+
+interface ExperienceItem {
+  type: string
+  title: string
+  organization: string
+  logo?: string
+  period: string
+  location: string
+  badge: string
+  description: string
+  achievements: string[]
+  theme: ExperienceTheme
+  current: boolean
+}
+
+interface StickyCardProps {
+  item: ExperienceItem
+  index: number
+  total: number
+  progress: MotionValue<number>
+}
+
+const StickyExperienceCard = ({ item, index, total, progress }: StickyCardProps) => {
+  const targetScale = 1 - (total - 1 - index) * 0.035
+  const startRange = index / total
+  const scale = useTransform(progress, [startRange, 1], [1, targetScale])
+  const { theme } = item
+
+  return (
+    <div
+      style={{
+        top: `${92 + index * 22}px`,
+        zIndex: 10 + index
+      }}
+      className={`sticky ${index < total - 1 ? 'mb-8 sm:mb-12' : ''}`}
+    >
+      <motion.div
+        style={{ scale, transformOrigin: 'top center' }}
+        className="relative group will-change-transform"
+      >
+        {/* Main Futuristic Cyber HUD Frame */}
+        <div
+          className={`relative overflow-hidden rounded-2xl sm:rounded-3xl border ${theme.border} bg-[#060a16]/95 [.light_&]:bg-gradient-to-br [.light_&]:from-white/95 [.light_&]:via-sky-50/95 [.light_&]:to-indigo-50/95 backdrop-blur-xl transition-all duration-300 shadow-[0_24px_60px_rgba(0,0,0,0.88)] [.light_&]:shadow-[0_18px_42px_rgba(2,132,199,0.16)] ${theme.glow}`}
+        >
+          {/* Top Laser Conduit Line */}
+          <div className={`h-[2.5px] w-full bg-gradient-to-r ${theme.conduit}`} />
+
+          {/* Futuristic HUD Header */}
+          <div className={`relative p-5 sm:p-8 bg-gradient-to-br ${theme.headerWash} border-b border-white/10 [.light_&]:border-sky-200/70 overflow-hidden`}>
+            {/* Subtle Cyber Micro-Grid Overlay */}
+            <div
+              className="absolute inset-0 opacity-[0.06] [.light_&]:opacity-[0.04] pointer-events-none"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, rgba(255,255,255,0.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.4) 1px, transparent 1px)',
+                backgroundSize: '28px 28px'
+              }}
+            />
+
+            <div className="relative z-10">
+              {/* Top Telemetry Row */}
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] uppercase border ${theme.pillBg}`}>
+                    <Terminal size={11} />
+                    {theme.indexLabel}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 rounded-full bg-white/5 [.light_&]:bg-sky-50 border border-white/10 [.light_&]:border-sky-200 text-slate-200 [.light_&]:text-slate-800 text-[11px] sm:text-xs font-display font-medium">
+                    <Calendar size={11} className={theme.accentText} />
+                    {item.period}
+                  </span>
+                  <span className={`inline-flex items-center px-2.5 sm:px-3 py-0.5 rounded-full text-[11px] sm:text-xs font-display font-semibold uppercase tracking-wider border ${theme.pillBg}`}>
+                    {item.badge}
+                  </span>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/5 [.light_&]:bg-sky-50 border border-white/10 [.light_&]:border-sky-200 text-slate-300 [.light_&]:text-slate-700 text-[11px] sm:text-xs font-display font-medium">
+                  <MapPin size={12} className={theme.accentText} />
+                  {item.location}
+                </div>
+              </div>
+
+              {/* Title + Organization */}
+              <div className="flex items-start gap-3.5 sm:gap-4">
+                {item.logo ? (
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-white p-1.5 border border-white/40 [.light_&]:border-sky-200 flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-105 transition-transform">
+                    <img
+                      src={item.logo}
+                      alt={item.organization}
+                      className="w-full h-full object-contain rounded-lg"
+                    />
+                  </div>
+                ) : (
+                  <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl border flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-105 transition-transform ${theme.iconBox}`}>
+                    {item.type === 'work' ? <Briefcase size={22} /> : <GraduationCap size={22} />}
+                  </div>
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-xl sm:text-3xl font-display font-semibold text-white [.light_&]:text-slate-900 tracking-tight mb-1 leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className={`font-display font-medium text-sm sm:text-base flex items-center gap-1.5 sm:gap-2 ${theme.accentText}`}>
+                    {item.type === 'work' ? <Briefcase size={15} /> : <GraduationCap size={15} />}
+                    <span>{item.organization}</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Card Content */}
+          <div className="p-5 sm:p-8 space-y-4 sm:space-y-6">
+            <p className="text-slate-300 [.light_&]:!text-slate-700 [.light_&]:![text-shadow:none] leading-relaxed font-display text-xs sm:text-base">
+              {item.description}
+            </p>
+
+            {/* Achievements */}
+            <div className="space-y-2.5 sm:space-y-3">
+              <div className="flex items-center gap-2 mb-2">
+                <Award className={theme.accentText} size={17} />
+                <h4 className="font-display font-semibold text-white [.light_&]:text-slate-900 text-xs sm:text-sm uppercase tracking-wider">
+                  Key Highlights &amp; Achievements
+                </h4>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-2.5 sm:gap-3">
+                {item.achievements.map((achievement, j) => (
+                  <div
+                    key={j}
+                    className="flex items-start gap-2.5 sm:gap-3 p-3 bg-white/[0.03] [.light_&]:bg-sky-50/80 rounded-xl border border-white/10 [.light_&]:border-sky-200/80 hover:border-primary/40 [.light_&]:hover:border-teal-400/70 hover:bg-white/[0.06] [.light_&]:hover:bg-sky-100/80 transition-all"
+                  >
+                    <span className={`w-2 h-2 rounded-full mt-1.5 sm:mt-2 flex-shrink-0 ${theme.dot}`} />
+                    <span className="text-slate-300 [.light_&]:!text-slate-700 [.light_&]:![text-shadow:none] text-xs sm:text-sm leading-relaxed font-display">
+                      {achievement}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Laser Accent */}
+          <div className={`h-[2px] w-full bg-gradient-to-r ${theme.conduit} opacity-60`} />
+        </div>
+      </motion.div>
+    </div>
+  )
+}
 
 const Experience = () => {
-  const timeline = [
+  const stackRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: stackRef,
+    offset: ['start start', 'end end']
+  })
+  const timeline: ExperienceItem[] = [
     {
       type: 'work',
       title: 'Full Stack Developer Intern',
       organization: 'Innovior (Pvt) Ltd',
-      period: 'May 2026 – Present',
+      period: 'May 2026 – November 2026',
       location: 'Sri Lanka',
-      badge: 'Current Role',
-      description: 'Contributing to full-stack software development projects and engineering real-world production applications at Innovior.',
+      badge: 'Industry Experience',
+      description: 'Contributed to full-stack software development projects and engineered real-world production applications at Innovior (Pvt) Ltd.',
       achievements: [
-        'Developing frontend applications using Next.js and backend services using Nest.JS',
-        'Working with MongoDB for database operations and AWS S3 for cloud storage solutions',
-        'Developing and integrating RESTful APIs for application functionality',
-        'Creating UI/UX designs and high-fidelity interactive prototypes using Figma'
+        'Developed frontend applications using Next.js and backend services using Nest.JS',
+        'Worked with MongoDB for database operations and AWS S3 for cloud storage solutions',
+        'Developed and integrated RESTful APIs for application functionality',
+        'Created UI/UX designs and high-fidelity interactive prototypes using Figma'
       ],
-      color: 'from-primary via-cyan-400 to-accent',
-      current: true
+      theme: {
+        indexLabel: '01 // INDUSTRY',
+        conduit: 'from-[#00F5D4] via-[#38BDF8] to-[#00FF87]',
+        border: 'border-[#00F5D4]/30 [.light_&]:border-teal-400/50 hover:border-[#00F5D4]/60',
+        glow: 'group-hover:shadow-[0_24px_60px_-10px_rgba(0,245,212,0.22)]',
+        headerWash: 'from-[#00F5D4]/15 via-[#38BDF8]/5 to-transparent [.light_&]:from-teal-500/15 [.light_&]:via-sky-500/5',
+        accentText: 'text-[#00F5D4] [.light_&]:text-teal-700',
+        pillBg: 'bg-[#00F5D4]/10 border-[#00F5D4]/30 text-[#00F5D4] [.light_&]:bg-teal-50 [.light_&]:border-teal-300 [.light_&]:text-teal-800',
+        dot: 'bg-[#00F5D4] [.light_&]:bg-teal-600 shadow-[0_0_8px_rgba(0,245,212,0.7)]',
+        iconBox: 'bg-[#00F5D4]/15 border-[#00F5D4]/40 text-[#00F5D4] [.light_&]:bg-teal-50 [.light_&]:border-teal-300 [.light_&]:text-teal-700'
+      },
+      current: false
     },
     {
       type: 'education',
@@ -36,7 +213,17 @@ const Experience = () => {
         'Committee Member – IT Society, NIBM',
         'Member of Cricket Team – NIBM & organizer for CYBOTS robotics competitions'
       ],
-      color: 'from-blue-500 via-indigo-500 to-purple-600',
+      theme: {
+        indexLabel: '02 // DEGREE',
+        conduit: 'from-[#38BDF8] via-[#6366F1] to-[#A855F7]',
+        border: 'border-[#38BDF8]/30 [.light_&]:border-sky-400/50 hover:border-[#38BDF8]/60',
+        glow: 'group-hover:shadow-[0_24px_60px_-10px_rgba(56,189,248,0.22)]',
+        headerWash: 'from-[#38BDF8]/15 via-[#6366F1]/10 to-transparent [.light_&]:from-sky-500/15 [.light_&]:via-indigo-500/10',
+        accentText: 'text-[#38BDF8] [.light_&]:text-sky-700',
+        pillBg: 'bg-[#38BDF8]/10 border-[#38BDF8]/30 text-[#38BDF8] [.light_&]:bg-sky-50 [.light_&]:border-sky-300 [.light_&]:text-sky-800',
+        dot: 'bg-[#38BDF8] [.light_&]:bg-sky-600 shadow-[0_0_8px_rgba(56,189,248,0.7)]',
+        iconBox: 'bg-[#38BDF8]/15 border-[#38BDF8]/40 text-[#38BDF8] [.light_&]:bg-sky-50 [.light_&]:border-sky-300 [.light_&]:text-sky-700'
+      },
       current: true
     },
     {
@@ -54,7 +241,17 @@ const Experience = () => {
         'Represented Dharmaraja College in U15 Cricket & U19 Baseball',
         '11-year dedicated academic, ethical, and athletic collegiate foundation'
       ],
-      color: 'from-emerald-500 via-teal-500 to-primary',
+      theme: {
+        indexLabel: '03 // COLLEGIATE',
+        conduit: 'from-[#E7CEAB] via-[#F59E0B] to-[#00F5D4]',
+        border: 'border-[#E7CEAB]/30 [.light_&]:border-amber-400/50 hover:border-[#E7CEAB]/60',
+        glow: 'group-hover:shadow-[0_24px_60px_-10px_rgba(245,158,11,0.2)]',
+        headerWash: 'from-[#E7CEAB]/15 via-[#F59E0B]/5 to-transparent [.light_&]:from-amber-500/15 [.light_&]:via-orange-500/5',
+        accentText: 'text-[#E7CEAB] [.light_&]:text-amber-800',
+        pillBg: 'bg-[#E7CEAB]/10 border-[#E7CEAB]/30 text-[#E7CEAB] [.light_&]:bg-amber-50 [.light_&]:border-amber-300 [.light_&]:text-amber-900',
+        dot: 'bg-[#F59E0B] [.light_&]:bg-amber-600 shadow-[0_0_8px_rgba(245,158,11,0.7)]',
+        iconBox: 'bg-[#E7CEAB]/15 border-[#E7CEAB]/40 text-[#E7CEAB] [.light_&]:bg-amber-50 [.light_&]:border-amber-300 [.light_&]:text-amber-800'
+      },
       current: false
     },
     {
@@ -71,7 +268,17 @@ const Experience = () => {
         'Built full-stack software and database architectures with Java, React, and MySQL',
         'Active participant in collegiate robotics events and gaming tournaments'
       ],
-      color: 'from-purple-500 via-pink-500 to-secondary',
+      theme: {
+        indexLabel: '04 // DIPLOMA',
+        conduit: 'from-[#A855F7] via-[#EC4899] to-[#38BDF8]',
+        border: 'border-[#A855F7]/30 [.light_&]:border-violet-400/50 hover:border-[#A855F7]/60',
+        glow: 'group-hover:shadow-[0_24px_60px_-10px_rgba(168,85,247,0.22)]',
+        headerWash: 'from-[#A855F7]/15 via-[#EC4899]/5 to-transparent [.light_&]:from-violet-500/15 [.light_&]:via-fuchsia-500/5',
+        accentText: 'text-[#C084FC] [.light_&]:text-violet-700',
+        pillBg: 'bg-[#A855F7]/10 border-[#A855F7]/30 text-[#C084FC] [.light_&]:bg-violet-50 [.light_&]:border-violet-300 [.light_&]:text-violet-800',
+        dot: 'bg-[#A855F7] [.light_&]:bg-violet-600 shadow-[0_0_8px_rgba(168,85,247,0.7)]',
+        iconBox: 'bg-[#A855F7]/15 border-[#A855F7]/40 text-[#C084FC] [.light_&]:bg-violet-50 [.light_&]:border-violet-300 [.light_&]:text-violet-700'
+      },
       current: false
     }
   ]
@@ -89,102 +296,15 @@ const Experience = () => {
           </p>
         </AnimatedSectionHeader>
 
-        <div className="space-y-6 sm:space-y-8 relative">
+        <div ref={stackRef} className="relative pb-6">
           {timeline.map((item, i) => (
-            <motion.div
+            <StickyExperienceCard
               key={i}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.38, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="relative group"
-            >
-              {/* Main Card */}
-              <div className="overflow-hidden rounded-2xl sm:rounded-3xl border border-white/15 [.light_&]:border-slate-300/80 bg-[#070913] [.light_&]:bg-white hover:border-primary/50 transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.6)] [.light_&]:shadow-[0_16px_36px_rgba(0,0,0,0.06)] group-hover:shadow-[0_20px_50px_-10px_rgba(0,245,212,0.25)]">
-                {/* Header with Gradient */}
-                <div className={`relative p-5 sm:p-8 bg-gradient-to-r ${item.color} overflow-hidden`}>
-                  {/* Background Pattern */}
-                  <div className="absolute inset-0 opacity-15 pointer-events-none">
-                    <div className="absolute top-0 right-0 w-40 h-40 bg-white rounded-full -translate-y-16 translate-x-16 blur-xl" />
-                    <div className="absolute bottom-0 left-0 w-32 h-32 bg-black rounded-full translate-y-12 -translate-x-12 blur-lg" />
-                  </div>
-                  
-                  <div className="relative z-10">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 mb-3">
-                      <div className="flex items-start gap-3 sm:gap-4">
-                        {item.logo && (
-                          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white p-1 sm:p-1.5 border border-white/40 flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-105 transition-transform">
-                            <img
-                              src={item.logo}
-                              alt={item.organization}
-                              className="w-full h-full object-contain rounded-lg sm:rounded-xl"
-                            />
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 bg-black/40 [.light_&]:bg-white/80 backdrop-blur-sm rounded-full text-white [.light_&]:text-slate-900 text-[11px] sm:text-xs font-display font-semibold uppercase tracking-wider shadow-sm">
-                              <Calendar size={11} />
-                              {item.period}
-                            </span>
-                            <span className="inline-flex items-center px-2.5 sm:px-3 py-0.5 sm:py-1 bg-white/20 [.light_&]:bg-white/90 backdrop-blur-sm rounded-full text-white [.light_&]:text-slate-900 text-[11px] sm:text-xs font-display font-semibold uppercase tracking-wider shadow-sm">
-                              {item.badge}
-                            </span>
-                          </div>
-                          <h3 className="text-xl sm:text-3xl font-display font-semibold text-white tracking-tight mb-1 leading-snug">
-                            {item.title}
-                          </h3>
-                          <p className="text-white/95 font-display font-medium text-sm sm:text-lg flex items-center gap-1.5 sm:gap-2">
-                            {item.type === 'work' ? <Briefcase size={15} /> : <GraduationCap size={15} />}
-                            {item.organization}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-left sm:text-right flex-shrink-0">
-                        <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-black/30 [.light_&]:bg-white/80 backdrop-blur-sm text-white/90 [.light_&]:text-slate-900 text-[11px] sm:text-xs font-display font-medium shadow-sm">
-                          <MapPin size={12} className="text-primary [.light_&]:text-teal-700" />
-                          {item.location}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Content with solid opaque dark background in dark, crisp white in light */}
-                <div className="p-5 sm:p-8 space-y-4 sm:space-y-6 bg-[#070913] [.light_&]:bg-white">
-                  <p className="text-slate-300 [.light_&]:text-slate-700 leading-relaxed font-display text-xs sm:text-base">
-                    {item.description}
-                  </p>
-
-                  {/* Achievements */}
-                  <div className="space-y-2.5 sm:space-y-3">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Award className="text-primary [.light_&]:text-teal-700" size={17} />
-                      <h4 className="font-display font-semibold text-white [.light_&]:text-slate-900 text-xs sm:text-sm uppercase tracking-wider">
-                        Key Highlights &amp; Achievements
-                      </h4>
-                    </div>
-                    
-                    <div className="grid sm:grid-cols-2 gap-2.5 sm:gap-3">
-                      {item.achievements.map((achievement, j) => (
-                        <div
-                          key={j}
-                          className="flex items-start gap-2.5 sm:gap-3 p-3 bg-white/5 [.light_&]:bg-slate-50 rounded-xl border border-white/5 [.light_&]:border-slate-200/80 hover:border-primary/30 hover:bg-primary/5 transition-all"
-                        >
-                          <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-primary [.light_&]:bg-teal-500 rounded-full mt-1.5 sm:mt-2 flex-shrink-0 shadow-[0_0_8px_rgba(0,245,212,0.6)]" />
-                          <span className="text-slate-300 [.light_&]:text-slate-700 text-xs sm:text-sm leading-relaxed font-display">
-                            {achievement}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Accent */}
-                <div className={`h-1 bg-gradient-to-r ${item.color}`} />
-              </div>
-            </motion.div>
+              item={item}
+              index={i}
+              total={timeline.length}
+              progress={scrollYProgress}
+            />
           ))}
         </div>
 
@@ -201,10 +321,10 @@ const Experience = () => {
             </div>
             <h3 className="text-xl sm:text-2xl font-display font-semibold text-white [.light_&]:text-slate-900 mb-0.5 sm:mb-1">Innovior</h3>
             <p className="text-slate-400 [.light_&]:text-slate-600 text-[11px] sm:text-xs uppercase tracking-wider font-display font-semibold text-primary">
-              Software Engineer Intern
+              Full Stack Intern (May – Nov 2026)
             </p>
           </div>
-          
+
           <div className="surface-card p-4 sm:p-6 text-center border-primary/20 hover:border-primary/50 transition-all">
             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-accent/20 text-accent rounded-xl sm:rounded-2xl flex items-center justify-center mx-auto mb-2 sm:mb-3">
               <GraduationCap size={20} />
@@ -214,7 +334,7 @@ const Experience = () => {
               BSc SE (UG) &amp; 11-Yr Alumnus
             </p>
           </div>
-          
+
           <div className="surface-card p-4 sm:p-6 text-center border-primary/20 hover:border-primary/50 transition-all">
             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-secondary/20 text-secondary rounded-xl sm:rounded-2xl flex items-center justify-center mx-auto mb-2 sm:mb-3">
               <Award size={20} />

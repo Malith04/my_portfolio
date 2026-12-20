@@ -317,7 +317,7 @@ const ProjectCaseStudies = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                 <div className="absolute top-4 left-4">
-                  <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-medium">
+                  <span className="px-3 py-1 bg-black/50 [.light_&]:bg-white/90 text-white [.light_&]:text-slate-900 backdrop-blur-sm rounded-full text-xs font-medium shadow-sm">
                     {project.category}
                   </span>
                 </div>
@@ -344,13 +344,13 @@ const ProjectCaseStudies = () => {
                   {project.technologies.slice(0, 3).map((tech) => (
                     <span
                       key={tech}
-                      className="px-2 py-1 bg-white/10 rounded text-xs text-slate-300"
+                      className="px-2 py-1 bg-white/10 [.light_&]:bg-sky-50 [.light_&]:border [.light_&]:border-sky-200/80 rounded text-xs text-slate-300 [.light_&]:text-sky-800 font-medium"
                     >
                       {tech}
                     </span>
                   ))}
                   {project.technologies.length > 3 && (
-                    <span className="px-2 py-1 bg-white/10 rounded text-xs text-slate-300">
+                    <span className="px-2 py-1 bg-white/10 [.light_&]:bg-slate-100 [.light_&]:border [.light_&]:border-slate-200 rounded text-xs text-slate-300 [.light_&]:text-slate-700 font-medium">
                       +{project.technologies.length - 3}
                     </span>
                   )}
@@ -399,7 +399,7 @@ const ProjectCaseStudies = () => {
                     </div>
                     <button
                       onClick={() => setSelectedProject(null)}
-                      className="text-slate-400 hover:text-white transition-colors text-xl sm:text-2xl p-1 cursor-pointer shrink-0"
+                      className="text-slate-400 [.light_&]:text-slate-600 hover:text-white [.light_&]:hover:text-slate-900 transition-colors text-xl sm:text-2xl p-1 cursor-pointer shrink-0"
                     >
                       ✕
                     </button>
@@ -536,7 +536,7 @@ const ProjectCaseStudies = () => {
                         rel="noopener noreferrer"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-accent rounded-xl font-semibold text-ink"
+                        className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-accent [.light_&]:from-teal-600 [.light_&]:to-emerald-500 rounded-xl font-semibold text-ink [.light_&]:text-white shadow-md"
                       >
                         <ExternalLink size={20} />
                         View Live Project
@@ -549,7 +549,7 @@ const ProjectCaseStudies = () => {
                         rel="noopener noreferrer"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        className="flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl font-semibold text-white"
+                        className="flex items-center gap-2 px-6 py-3 bg-white/10 [.light_&]:bg-slate-900 hover:bg-white/20 [.light_&]:hover:bg-teal-600 border border-white/20 [.light_&]:border-slate-800 rounded-xl font-semibold text-white text-white-keep shadow-sm transition-colors"
                       >
                         <Github size={20} />
                         View Code
@@ -562,7 +562,7 @@ const ProjectCaseStudies = () => {
                         rel="noopener noreferrer"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        className="flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl font-semibold text-white"
+                        className="flex items-center gap-2 px-6 py-3 bg-white/10 [.light_&]:bg-sky-50 hover:bg-white/20 [.light_&]:hover:bg-sky-100 border border-white/20 [.light_&]:border-sky-300 rounded-xl font-semibold text-white [.light_&]:text-sky-800 shadow-sm transition-colors"
                       >
                         <Play size={20} />
                         Watch Demo

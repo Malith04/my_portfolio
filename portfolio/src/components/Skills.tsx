@@ -70,10 +70,10 @@ const Skills = () => {
 
   const getCategoryColor = (category: string) => {
     switch (category) {
-      case 'Expert': return 'text-green-400 bg-green-400/20 border-green-400/30'
-      case 'Advanced': return 'text-blue-400 bg-blue-400/20 border-blue-400/30'
-      case 'Intermediate': return 'text-yellow-400 bg-yellow-400/20 border-yellow-400/30'
-      default: return 'text-slate-400 bg-slate-400/20 border-slate-400/30'
+      case 'Expert': return 'text-green-400 [.light_&]:text-emerald-700 bg-green-400/20 [.light_&]:bg-emerald-100 border-green-400/30 [.light_&]:border-emerald-300'
+      case 'Advanced': return 'text-blue-400 [.light_&]:text-sky-700 bg-blue-400/20 [.light_&]:bg-sky-100 border-blue-400/30 [.light_&]:border-sky-300'
+      case 'Intermediate': return 'text-yellow-400 [.light_&]:text-amber-700 bg-yellow-400/20 [.light_&]:bg-amber-100 border-yellow-400/30 [.light_&]:border-amber-300'
+      default: return 'text-slate-400 [.light_&]:text-slate-700 bg-slate-400/20 [.light_&]:bg-slate-100 border-slate-400/30 [.light_&]:border-slate-300'
     }
   }
 
@@ -105,9 +105,9 @@ const Skills = () => {
               transition={{ delay: i * 0.15 }}
               className="surface-card overflow-hidden"
             >
-              <div className="p-6 border-b border-white/10 bg-gradient-to-r from-white/5 to-transparent">
+              <div className="p-6 border-b border-white/10 [.light_&]:border-sky-200/70 bg-gradient-to-r from-white/5 [.light_&]:from-sky-100/70 [.light_&]:via-teal-50/50 to-transparent">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/20 text-primary">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/20 [.light_&]:bg-gradient-to-br [.light_&]:from-teal-500/20 [.light_&]:to-sky-500/20 text-primary [.light_&]:border [.light_&]:border-teal-400/30">
                     {category.icon}
                   </div>
                   <div>
@@ -125,7 +125,7 @@ const Skills = () => {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.1 + j * 0.05 }}
-                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors"
+                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-3 bg-white/5 [.light_&]:bg-white/65 rounded-xl hover:bg-white/10 [.light_&]:hover:bg-sky-50/90 [.light_&]:border [.light_&]:border-sky-200/60 transition-colors"
                   >
                     <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[150px]">
                       <span className="text-slate-200 [.light_&]:text-slate-900 font-medium text-xs sm:text-sm">{skill.name}</span>

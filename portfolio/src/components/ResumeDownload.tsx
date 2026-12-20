@@ -12,7 +12,7 @@ const ResumeDownload = ({ variant = 'compact' }: ResumeDownloadProps) => {
   const resumeData = {
     personalInfo: {
       name: "Malith Rajamanthri",
-      title: "Full Stack Developer Intern @ Innovior | Software Engineer",
+      title: "Full Stack Software Engineer | Ex-Intern @ Innovior",
       email: "malithrajamanthri@gmail.com",
       phone: "+94 76 742 1844",
       location: "Kandy, Sri Lanka",
@@ -27,11 +27,11 @@ const ResumeDownload = ({ variant = 'compact' }: ResumeDownloadProps) => {
         company: "Innovior (Pvt) Ltd",
         period: "May 2026 – November 2026",
         responsibilities: [
-          "Currently contributing full-stack software development projects and working on real-world applications.",
-          "Developing frontend applications using Next.js and backend services using Nest.JS.",
-          "Working with MongoDB for database operations and AWS S3 for cloud storage solutions.",
-          "Developing and integrating RESTful APIs for application functionality.",
-          "Creating UI/UX designs and prototypes using Figma"
+          "Contributed to full-stack software development projects and worked on real-world applications.",
+          "Developed frontend applications using Next.js and backend services using Nest.JS.",
+          "Worked with MongoDB for database operations and AWS S3 for cloud storage solutions.",
+          "Developed and integrated RESTful APIs for application functionality.",
+          "Created UI/UX designs and prototypes using Figma."
         ]
       }
     ],
@@ -306,7 +306,7 @@ const ResumeDownload = ({ variant = 'compact' }: ResumeDownloadProps) => {
             onClick={() => setIsPreviewOpen(true)}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-primary/50 text-xs font-display font-medium text-slate-300 hover:text-white transition-all shadow-md cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/20 [.light_&]:border-sky-300 bg-white/5 [.light_&]:bg-white/90 hover:bg-white/10 [.light_&]:hover:bg-sky-50 hover:border-primary/50 [.light_&]:hover:border-teal-500 text-xs font-display font-medium text-slate-300 [.light_&]:text-slate-800 hover:text-white [.light_&]:hover:text-teal-700 transition-all shadow-md cursor-pointer"
           >
             <Eye size={13} className="text-primary" />
             <span>View CV &amp; Resume</span>
@@ -316,11 +316,11 @@ const ResumeDownload = ({ variant = 'compact' }: ResumeDownloadProps) => {
             onClick={() => downloadResume('pdf')}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-primary/30 bg-primary/10 hover:bg-primary/20 text-xs font-display font-semibold text-primary transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-primary/30 [.light_&]:border-transparent bg-primary/10 [.light_&]:bg-gradient-to-r [.light_&]:from-teal-600 [.light_&]:to-emerald-600 hover:bg-primary/20 [.light_&]:hover:from-teal-500 [.light_&]:hover:to-emerald-500 text-xs font-display font-semibold text-primary [.light_&]:!text-white transition-all shadow-sm cursor-pointer"
             title="Download PDF"
           >
-            <Download size={13} />
-            <span>PDF</span>
+            <Download size={13} className="[.light_&]:!text-white" />
+            <span className="[.light_&]:!text-white">PDF</span>
           </motion.button>
         </div>
       ) : (
@@ -330,7 +330,7 @@ const ResumeDownload = ({ variant = 'compact' }: ResumeDownloadProps) => {
             onClick={() => downloadResume('pdf')}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-primary to-accent rounded-xl font-semibold text-ink shadow-lg hover:shadow-xl transition-all"
+            className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-primary to-accent [.light_&]:from-teal-600 [.light_&]:to-sky-600 rounded-xl font-semibold text-ink [.light_&]:text-white shadow-lg hover:shadow-xl transition-all"
           >
             <Download size={20} />
             <span>Download PDF</span>
@@ -340,7 +340,7 @@ const ResumeDownload = ({ variant = 'compact' }: ResumeDownloadProps) => {
             onClick={() => downloadResume('docx')}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-3 px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl font-semibold text-white transition-all"
+            className="flex items-center gap-3 px-6 py-3 bg-white/10 [.light_&]:bg-white/90 hover:bg-white/20 [.light_&]:hover:bg-sky-50 border border-white/20 [.light_&]:border-sky-200 rounded-xl font-semibold text-white [.light_&]:text-slate-800 transition-all shadow-sm"
           >
             <FileText size={20} />
             <span>Download DOCX</span>
@@ -350,7 +350,7 @@ const ResumeDownload = ({ variant = 'compact' }: ResumeDownloadProps) => {
             onClick={() => setIsPreviewOpen(true)}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-3 px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl font-semibold text-white transition-all"
+            className="flex items-center gap-3 px-6 py-3 bg-white/10 [.light_&]:bg-white/90 hover:bg-white/20 [.light_&]:hover:bg-sky-50 border border-white/20 [.light_&]:border-sky-200 rounded-xl font-semibold text-white [.light_&]:text-slate-800 transition-all shadow-sm"
           >
             <Eye size={20} />
             <span>Preview</span>
@@ -360,7 +360,7 @@ const ResumeDownload = ({ variant = 'compact' }: ResumeDownloadProps) => {
             onClick={shareResume}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-3 px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl font-semibold text-white transition-all"
+            className="flex items-center gap-3 px-6 py-3 bg-white/10 [.light_&]:bg-white/90 hover:bg-white/20 [.light_&]:hover:bg-sky-50 border border-white/20 [.light_&]:border-sky-200 rounded-xl font-semibold text-white [.light_&]:text-slate-800 transition-all shadow-sm"
           >
             <Share2 size={20} />
             <span>Share</span>

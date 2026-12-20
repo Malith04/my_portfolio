@@ -1,6 +1,10 @@
 import React, { useEffect } from 'react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 /**
  * SmoothScroll integrates Lenis smooth inertia scrolling across the website.
@@ -13,13 +17,13 @@ export const SmoothScroll: React.FC = () => {
     document.documentElement.style.scrollBehavior = 'auto'
 
     const lenis = new Lenis({
-      duration: 0.65, // Energetic, snappy, and responsive buttery-smooth feel
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Snappy exponential ease curve
+      duration: 0.72,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1.25, // Energetic responsiveness to wheel movements
-      touchMultiplier: 1.8,
+      wheelMultiplier: 1.15,
+      touchMultiplier: 1.7,
       infinite: false,
       syncTouch: false,
       allowNestedScroll: true,
@@ -38,6 +42,10 @@ export const SmoothScroll: React.FC = () => {
 
     // Expose lenis instance globally for anchor navigation & interactive triggers
     ;(window as any).lenis = lenis
+
+    // Keep GSAP ScrollTrigger synchronized with Lenis so scroll-linked animations never hitch
+    lenis.on('scroll', ScrollTrigger.update)
+    gsap.ticker.lagSmoothing(0)
 
     let rafId: number
     function raf(time: number) {

@@ -65,15 +65,17 @@ void main() {
   float grain = rnd / 15.0 * uNoiseIntensity;
   vec3 result = uColor * pattern - vec3(grain);
   if (uLightMode > 0.5) {
-    float fold = smoothstep(0.28, 0.9, pattern);
-    float specular = smoothstep(0.72, 0.98, pattern);
-    vec3 shadowColor = uColor * 0.72;
-    vec3 bodyColor = min(uColor * 1.18, vec3(1.0));
-    vec3 lightBase = mix(shadowColor, bodyColor, fold);
-    lightBase = mix(lightBase, vec3(1.0), specular * 0.92);
+    float t = clamp((pattern - 0.2) / 0.8, 0.0, 1.0);
+    float ribbon = smoothstep(0.15, 0.85, t);
+    float shimmer = 0.5 + 0.5 * sin(2.5 * tex.x - 1.8 * tex.y + 0.35 * tOffset);
+    vec3 troughColor = mix(vec3(0.28, 0.62, 0.86), vec3(0.36, 0.52, 0.86), shimmer * 0.40);
+    vec3 midColor = mix(vec3(0.56, 0.82, 0.96), vec3(0.62, 0.78, 0.96), shimmer * 0.30);
+    vec3 peakColor = vec3(0.88, 0.96, 1.0);
+    vec3 lightBase = mix(troughColor, midColor, smoothstep(0.0, 0.55, ribbon));
+    lightBase = mix(lightBase, peakColor, smoothstep(0.50, 1.0, ribbon));
     float fineNoise = noise(gl_FragCoord.xy * 0.63 + vec2(17.0, 41.0));
     float grainSignal = (rnd + fineNoise - 1.0);
-    float grainStrength = clamp(uNoiseIntensity * 0.038, 0.0, 0.16);
+    float grainStrength = clamp(uNoiseIntensity * 0.022, 0.0, 0.09);
     result = lightBase + grainSignal * grainStrength;
   }
   gl_FragColor = vec4(clamp(result, 0.0, 1.0), 1.0);

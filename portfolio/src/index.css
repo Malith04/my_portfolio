@@ -37,31 +37,41 @@
 
   /* Light Theme Styles */
   html.light body {
-    @apply bg-slate-50 text-slate-900;
+    @apply text-slate-900;
+    background-color: #e6f4fc;
     background-image:
-      radial-gradient(1200px 600px at 15% -10%, rgba(13, 148, 136, 0.08), transparent 60%),
-      radial-gradient(1000px 600px at 85% 15%, rgba(124, 58, 237, 0.06), transparent 55%),
-      radial-gradient(800px 800px at 50% 100%, rgba(5, 150, 105, 0.05), transparent 60%);
+      radial-gradient(1200px 600px at 15% -10%, rgba(14, 165, 233, 0.14), transparent 60%),
+      radial-gradient(1000px 600px at 85% 15%, rgba(124, 58, 237, 0.10), transparent 55%),
+      radial-gradient(800px 800px at 50% 100%, rgba(13, 148, 136, 0.10), transparent 60%);
   }
 
-  /* Surface and Card Styles in Light Mode */
+  /* Surface and Card Styles in Light Mode (Colorful Frosted Sky-Teal Glass) */
   html.light .surface-card,
   html.light .cyber-card {
-    background-color: rgba(255, 255, 255, 0.94) !important;
-    border-color: rgba(226, 232, 240, 0.9) !important;
-    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.05) !important;
-    backdrop-filter: blur(20px);
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(224, 242, 254, 0.74) 55%,
+      rgba(237, 233, 254, 0.72) 100%
+    ) !important;
+    border-color: rgba(14, 165, 233, 0.30) !important;
+    box-shadow:
+      0 14px 36px -8px rgba(2, 132, 199, 0.16),
+      0 2px 8px rgba(15, 23, 42, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    backdrop-filter: blur(18px);
   }
 
   /* High-Contrast Typography in Light Mode */
-  html.light h1,
-  html.light h2,
-  html.light h3,
-  html.light h4,
-  html.light h5,
-  html.light h6,
+  html.light h1:not([class*="bg-gradient"] *, .text-white-keep, .footer-dark *, .manifesto-dark *),
+  html.light h2:not([class*="bg-gradient"] *, .text-white-keep, .footer-dark *, .manifesto-dark *),
+  html.light h3:not([class*="bg-gradient"] *, .text-white-keep, .footer-dark *, .manifesto-dark *),
+  html.light h4:not([class*="bg-gradient"] *, .text-white-keep, .footer-dark *, .manifesto-dark *),
+  html.light h5:not([class*="bg-gradient"] *, .text-white-keep, .footer-dark *, .manifesto-dark *),
+  html.light h6:not([class*="bg-gradient"] *, .text-white-keep, .footer-dark *, .manifesto-dark *),
   html.light .section-title {
-    color: #0f172a !important;
+    color: #090d16 !important;
+    text-shadow: 0 2px 16px rgba(255, 255, 255, 0.78);
   }
 
   html.light .surface-card h1,
@@ -76,16 +86,21 @@
     color: #0f172a !important;
   }
 
-  html.light .text-slate-200 {
+  html.light .text-slate-200,
+  html.light .text-slate-200\/90 {
     color: #1e293b !important;
   }
 
-  html.light .text-slate-300 {
+  html.light .text-slate-300,
+  html.light .text-slate-300\/90,
+  html.light .text-slate-300\/80 {
     color: #334155 !important;
   }
 
-  html.light .text-slate-400 {
-    color: #64748b !important;
+  html.light .text-slate-400,
+  html.light .text-slate-400\/90,
+  html.light .text-slate-400\/80 {
+    color: #475569 !important;
   }
 
   html.light .text-gray-300 {
@@ -93,54 +108,80 @@
   }
 
   html.light .text-gray-400 {
-    color: #64748b !important;
+    color: #475569 !important;
   }
 
-  /* Dark Background Classes Automatically Adapting to Light */
+  /* Dark Background Classes Automatically Adapting to Colorful Light Glass */
   html.light .bg-\[\#060810\],
   html.light .bg-\[\#04060e\],
   html.light .bg-\[\#080c16\] {
-    background-color: #f8fafc !important;
+    background: linear-gradient(
+      180deg,
+      rgba(224, 242, 254, 0.52) 0%,
+      rgba(240, 249, 255, 0.45) 50%,
+      rgba(237, 233, 254, 0.50) 100%
+    ) !important;
   }
 
   html.light .bg-\[\#070913\],
+  html.light .bg-\[\#070914\]\/90,
+  html.light .bg-\[\#060812\]\/90,
+  html.light .bg-\[\#070b18\]\/92,
+  html.light .bg-\[\#070b18\]\/80,
   html.light .bg-\[\#0B0F1C\]\/95,
   html.light .bg-\[\#090C18\]\/90,
   html.light .bg-\[\#090C16\]\/90,
+  html.light .bg-\[\#090C16\]\/94,
   html.light .bg-\[\#090C16\]\/95,
   html.light .bg-\[\#030408\] {
-    background-color: #ffffff !important;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.84) 0%,
+      rgba(224, 242, 254, 0.78) 65%,
+      rgba(240, 253, 250, 0.80) 100%
+    ) !important;
+  }
+
+  html.light .bg-slate-800,
+  html.light .bg-slate-700,
+  html.light .bg-slate-700\/60 {
+    background-color: rgba(186, 230, 253, 0.75) !important;
   }
 
   html.light .bg-\[\#080B14\]\/60 {
-    background-color: rgba(248, 250, 252, 0.85) !important;
+    background-color: rgba(224, 242, 254, 0.68) !important;
   }
 
   html.light .bg-ink,
   html.light .bg-surface {
-    background-color: #f8fafc !important;
+    background-color: #e0f2fe !important;
   }
 
-  html.light .bg-black\/40,
-  html.light .bg-black\/60,
-  html.light .bg-black\/75,
   html.light .bg-black\/90,
   html.light .bg-black\/95,
   html.light .bg-ink\/70,
   html.light .bg-ink\/90,
   html.light .bg-ink\/95 {
-    background-color: rgba(255, 255, 255, 0.95) !important;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(224, 242, 254, 0.90) 100%
+    ) !important;
   }
 
-  /* Modal screen backdrop overlay stays dim to frame white dialogs */
+  /* Modal screen backdrop overlay stays dim to frame dialogs */
   html.light .fixed.inset-0.bg-black\/80,
   html.light .fixed.inset-0.bg-black\/75 {
     background-color: rgba(15, 23, 42, 0.65) !important;
   }
 
-  html.light .bg-white\/5,
-  html.light .bg-white\/10 {
-    background-color: rgba(241, 245, 249, 0.9) !important;
+  /* Zero-specificity soft sky/teal tint for translucent white pills/rows so explicit [.light_&]:bg-* always wins */
+  :where(html.light) .bg-white\/5 {
+    background-color: rgba(224, 242, 254, 0.62);
+  }
+
+  :where(html.light) .bg-white\/10 {
+    background-color: rgba(186, 230, 253, 0.58);
   }
 
   html.light .border-white\/5,
@@ -149,18 +190,122 @@
   html.light .border-white\/20,
   html.light .border-white\/30,
   html.light .border-white\/40 {
-    border-color: rgba(226, 232, 240, 0.9) !important;
+    border-color: rgba(14, 165, 233, 0.28) !important;
   }
 
   /* Badges, Pills & Kickers */
   html.light .pill {
-    border-color: rgba(203, 213, 225, 0.8) !important;
+    border-color: rgba(13, 148, 136, 0.38) !important;
+    color: #0f766e !important;
+    background: linear-gradient(135deg, rgba(204, 251, 241, 0.85), rgba(224, 242, 254, 0.85)) !important;
+  }
+
+  /* Subtitles & body text floating over the SilkLight wave get extra contrast + soft white halo */
+  html.light section:not(.manifesto-dark) .text-slate-300,
+  html.light section:not(.manifesto-dark) .text-slate-300\/90,
+  html.light section:not(.manifesto-dark) .text-slate-300\/80 {
+    color: #0f172a !important;
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
+  }
+
+  html.light .surface-card .text-slate-300,
+  html.light .surface-card .text-slate-300\/90,
+  html.light .surface-card .text-slate-300\/80 {
     color: #334155 !important;
-    background-color: rgba(255, 255, 255, 0.9) !important;
+    text-shadow: none;
+  }
+
+  /* Kicker badges floating over the SilkLight wave */
+  html.light section:not(.manifesto-dark) .bg-primary\/10,
+  html.light section:not(.manifesto-dark) .bg-accent\/10,
+  html.light section:not(.manifesto-dark) .bg-\[\#00F5D4\]\/10,
+  html.light section:not(.manifesto-dark) .bg-\[\#00f5d4\]\/10,
+  html.light section:not(.manifesto-dark) .bg-\[\#C5A880\]\/15 {
+    background-color: rgba(255, 255, 255, 0.90) !important;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
   }
 
   html.light .section-kicker {
-    color: #0d9488 !important;
+    color: #0f766e !important;
+    text-shadow: 0 1px 8px rgba(255, 255, 255, 0.9);
+  }
+
+  /* Keep FooterCTA dark midnight blue/black with crisp light typography even in Light Mode */
+  html.light footer.footer-dark {
+    background: linear-gradient(145deg, #020617 0%, #050c24 55%, #020817 100%) !important;
+    border-top-color: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  html.light footer.footer-dark h2,
+  html.light footer.footer-dark h4,
+  html.light footer.footer-dark .text-white {
+    color: #ffffff !important;
+  }
+
+  html.light footer.footer-dark .text-slate-300 {
+    color: #cbd5e1 !important;
+  }
+
+  html.light footer.footer-dark .text-slate-400 {
+    color: #94a3b8 !important;
+  }
+
+  html.light footer.footer-dark .text-primary {
+    color: #00f5d4 !important;
+  }
+
+  html.light footer.footer-dark .text-accent {
+    color: #00ff87 !important;
+  }
+
+  html.light footer.footer-dark .border-white\/10 {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  /* Keep PhilosophyStatement (Engineering Manifesto) deep dark blue in Light Mode */
+  html.light section.manifesto-dark {
+    background: linear-gradient(145deg, #020617 0%, #061029 55%, #020817 100%) !important;
+    border-color: rgba(56, 189, 248, 0.2) !important;
+  }
+
+  html.light section.manifesto-dark .text-white {
+    color: #ffffff !important;
+  }
+
+  html.light section.manifesto-dark .text-slate-200 {
+    color: #e2e8f0 !important;
+  }
+
+  html.light section.manifesto-dark .text-slate-300 {
+    color: #cbd5e1 !important;
+  }
+
+  html.light section.manifesto-dark .text-\[\#00F5D4\] {
+    color: #00f5d4 !important;
+  }
+
+  html.light section.manifesto-dark .text-\[\#00FF87\] {
+    color: #00ff87 !important;
+  }
+
+  html.light section.manifesto-dark .bg-white\/5 {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+  }
+
+  html.light section.manifesto-dark .border-white\/10,
+  html.light section.manifesto-dark .border-white\/15 {
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+
+  html.light section.manifesto-dark .manifesto-cta {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  html.light section.manifesto-dark .manifesto-cta:hover {
+    background-color: #00f5d4 !important;
+    color: #000000 !important;
   }
 }
 
@@ -188,20 +333,22 @@
     @apply inline-flex items-center gap-1.5 font-display font-semibold text-[11px] uppercase tracking-wider text-primary border border-primary/30 bg-primary/10 px-3 py-1 rounded-full;
   }
 
-  /* Clean contrast for text-white in light mode without breaking dark buttons */
+  /* Clean contrast for text-white in light mode without breaking dark/gradient buttons & image overlays */
   html.light .text-white:not(
     button,
     button *,
-    a.btn,
-    a.btn *,
-    [class*="bg-slate-900"],
-    [class*="bg-slate-900"] *,
+    .text-white-keep,
+    .text-white-keep *,
+    [class*="bg-slate-9"],
+    [class*="bg-slate-9"] *,
+    [class*="from-slate-9"],
+    [class*="from-slate-9"] *,
     [class*="bg-black"],
     [class*="bg-black"] *,
     [class*="bg-primary"],
     [class*="bg-primary"] *,
-    [class*="bg-gradient-to-r from-primary"] *,
-    [class*="bg-gradient-to-r from-slate-900"] *
+    [class*="bg-gradient"],
+    [class*="bg-gradient"] *
   ) {
     color: #0f172a !important;
   }
@@ -226,16 +373,64 @@
   }
 
   /* Futuristic Cyber Color Scheme for Light Theme */
-  html.light .text-primary {
+  html.light .text-primary,
+  html.light .text-\[\#00f5d4\],
+  html.light .text-\[\#00F5D4\] {
     color: #0d9488 !important; /* Rich Teal for Primary in light mode */
   }
 
-  html.light .text-accent {
+  html.light .fill-primary {
+    fill: #0d9488 !important;
+  }
+
+  html.light .text-accent,
+  html.light .text-\[\#00ff87\],
+  html.light .text-\[\#00FF87\] {
     color: #059669 !important; /* Emerald for Accent in light mode */
   }
 
   html.light .text-secondary {
     color: #7c3aed !important; /* Deep Violet for Secondary in light mode */
+  }
+
+  html.light .text-\[\#E7CEAB\],
+  html.light .text-\[\#F3E5D0\] {
+    color: #92400e !important; /* Rich Warm Bronze in light mode */
+  }
+
+  /* Bright neon Tailwind -300/-400 text classes -> readable -600/-700 in light mode */
+  html.light .text-cyan-300:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *),
+  html.light .text-cyan-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *) {
+    color: #0e7490 !important;
+  }
+
+  html.light .text-emerald-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *),
+  html.light .text-green-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *) {
+    color: #047857 !important;
+  }
+
+  html.light .text-amber-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *),
+  html.light .text-yellow-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *) {
+    color: #b45309 !important;
+  }
+
+  html.light .text-orange-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *) {
+    color: #c2410c !important;
+  }
+
+  html.light .text-blue-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *),
+  html.light .text-sky-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *) {
+    color: #1d4ed8 !important;
+  }
+
+  html.light .text-purple-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *),
+  html.light .text-violet-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *) {
+    color: #6d28d9 !important;
+  }
+
+  html.light .text-rose-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *),
+  html.light .text-pink-400:not(button *, [class*="bg-slate-900"] *, [class*="bg-black"] *) {
+    color: #be123c !important;
   }
 
   /* Specific Hero Section Text in Light Mode */
@@ -244,13 +439,23 @@
     font-weight: 600 !important;
   }
 
-  /* Gradient Text in Light Theme */
+  /* Gradient Text in Light Theme (Deep Indigo -> Violet -> Magenta for crisp contrast over Sky-Blue Silk wave) */
   html.light .text-gradient {
-    background: linear-gradient(135deg, #0d9488 0%, #2563eb 40%, #7c3aed 100%) !important;
+    background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 35%, #7c3aed 70%, #db2777 100%) !important;
     -webkit-background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
     background-clip: text !important;
     font-weight: 700 !important;
+    filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.82));
+  }
+
+  html.light .text-gradient-purple {
+    background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 45%, #db2777 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    font-weight: 700 !important;
+    filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.82));
   }
 
   html.light h1 {

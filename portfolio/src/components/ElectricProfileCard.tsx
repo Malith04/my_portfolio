@@ -132,7 +132,7 @@ const ElectricProfileCard: React.FC<ElectricProfileCardProps> = ({
                 className="absolute bottom-4 left-5 right-5 z-20"
                 style={{ transform: 'translateZ(35px)' }}
               >
-                <div className="bg-[#050814]/95 backdrop-blur-xl border border-primary/50 rounded-2xl p-4 shadow-[0_10px_30px_rgba(0,0,0,0.6),0_0_20px_rgba(0,245,212,0.25)]">
+                <div className="bg-[#050814]/95 backdrop-blur-md border border-primary/50 rounded-2xl p-4 shadow-[0_10px_30px_rgba(0,0,0,0.6),0_0_20px_rgba(0,245,212,0.25)]">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="w-2 h-2 rounded-full bg-primary inline-block animate-ping" />
                     <p className="text-[11px] uppercase tracking-[0.18em] text-primary font-display font-semibold">
@@ -174,7 +174,7 @@ const ElectricProfileCard: React.FC<ElectricProfileCardProps> = ({
               <div className="absolute inset-0 rounded-[2.5rem] border-2 border-primary/70 shadow-[0_0_30px_rgba(0,245,212,0.5),0_0_15px_rgba(121,40,202,0.3)] z-20 pointer-events-none" />
 
               {/* Card Background */}
-              <div className="absolute inset-0 bg-[#070b1c]/95 backdrop-blur-2xl" />
+              <div className="absolute inset-0 bg-[#070b1c]/95 backdrop-blur-md" />
 
               {/* Ambient Radial Highlights */}
               <div className="absolute -top-16 -right-16 w-48 h-48 bg-primary/15 rounded-full blur-2xl pointer-events-none" />
@@ -203,7 +203,7 @@ const ElectricProfileCard: React.FC<ElectricProfileCardProps> = ({
                     Malith Rajamanthri
                   </h3>
                   <p className="text-primary text-xs font-display font-semibold tracking-wide uppercase mt-0.5">
-                    Software Engineer Intern @ Innovior
+                    Full Stack Software Engineer
                   </p>
                   <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-primary/10 border border-primary/30 mt-2 text-[10px] font-display font-semibold text-primary">
                     <span className="w-1.5 h-1.5 rounded-full bg-accent animate-ping" />
@@ -218,8 +218,8 @@ const ElectricProfileCard: React.FC<ElectricProfileCardProps> = ({
                       <Briefcase size={15} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] text-gray-400 font-display">Current Role</p>
-                      <p className="text-xs text-white font-display font-semibold">Software Engineer Intern @ Innovior</p>
+                      <p className="text-[10px] text-gray-400 font-display">Industry Experience</p>
+                      <p className="text-xs text-white font-display font-semibold">Full Stack Intern @ Innovior (May–Nov 2026)</p>
                     </div>
                   </div>
 

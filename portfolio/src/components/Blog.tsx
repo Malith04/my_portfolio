@@ -436,8 +436,8 @@ Happy coding! 🚀
                 whileTap={{ scale: 0.95 }}
                 className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
                   selectedCategory === category.id
-                    ? 'bg-gradient-to-r from-primary to-accent text-black font-semibold'
-                    : 'bg-white/10 [.light_&]:bg-slate-200 hover:bg-white/20 [.light_&]:hover:bg-slate-300 text-white [.light_&]:text-slate-800 border border-white/20 [.light_&]:border-slate-300'
+                    ? 'bg-gradient-to-r from-primary to-accent [.light_&]:from-teal-600 [.light_&]:to-sky-600 text-black [.light_&]:text-white font-semibold shadow-sm'
+                    : 'bg-white/10 [.light_&]:bg-white/85 hover:bg-white/20 [.light_&]:hover:bg-sky-50 text-white [.light_&]:text-slate-700 border border-white/20 [.light_&]:border-sky-200'
                 }`}
               >
                 {category.name} ({category.count})
@@ -468,7 +468,7 @@ Happy coding! 🚀
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                 <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4">
-                  <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 bg-white/20 backdrop-blur-sm rounded-full text-[11px] sm:text-xs font-medium text-white">
+                  <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 bg-white/20 [.light_&]:bg-slate-900/75 backdrop-blur-sm rounded-full text-[11px] sm:text-xs font-medium text-white text-white-keep">
                     {categories.find(c => c.id === post.category)?.name}
                   </span>
                 </div>

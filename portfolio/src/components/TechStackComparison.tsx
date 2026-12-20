@@ -207,8 +207,8 @@ const TechStackComparison = () => {
               whileTap={{ scale: 0.95 }}
               className={`flex items-center gap-2 px-3.5 sm:px-6 py-2 sm:py-3 rounded-xl font-medium transition-all ${
                 activeComparison === tab.key
-                  ? 'bg-gradient-to-r from-primary to-accent text-black font-semibold shadow-lg shadow-primary/20'
-                  : 'bg-white/10 text-slate-300 hover:bg-white/20'
+                  ? 'bg-gradient-to-r from-primary to-accent [.light_&]:from-teal-600 [.light_&]:to-emerald-600 text-black [.light_&]:text-white font-semibold shadow-lg shadow-primary/20'
+                  : 'bg-white/10 [.light_&]:bg-white/90 text-slate-300 [.light_&]:text-slate-700 [.light_&]:border [.light_&]:border-slate-300/80 hover:bg-white/20 [.light_&]:hover:bg-slate-100'
               }`}
             >
               {tab.icon}
@@ -255,7 +255,7 @@ const TechStackComparison = () => {
                       <div className="flex items-center gap-4">
                         <div className="text-4xl">{tech.logo}</div>
                         <div>
-                          <h4 className="text-2xl font-display font-bold text-white">
+                          <h4 className="text-2xl font-display font-bold text-white [.light_&]:!text-slate-900">
                             {tech.name}
                           </h4>
                           {tech.chosen && (

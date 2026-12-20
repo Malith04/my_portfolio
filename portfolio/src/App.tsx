@@ -11,7 +11,7 @@ import ProjectCaseStudies from './components/ProjectCaseStudies'
 import Experience from './components/Experience'
 import Contact from './components/Contact'
 import Blog from './components/Blog'
-import Silk from './components/Silk'
+import SilkLight from './components/SilkLight'
 import ActionButton from './components/ActionButton'
 import LoadingScreen from './components/LoadingScreen'
 import SEO from './components/SEO'
@@ -19,6 +19,7 @@ import GitHubStats from './components/GitHubStats'
 import AchievementTimeline from './components/AchievementTimeline'
 import TechStackComparison from './components/TechStackComparison'
 import VisitorAnalytics from './components/VisitorAnalytics'
+import CookieConsent from './components/CookieConsent'
 import MicroInteractions from './components/MicroInteractions'
 import MetricsSection from './components/MetricsSection'
 import ServicesAccordion from './components/ServicesAccordion'
@@ -36,9 +37,6 @@ function App() {
     document.documentElement.classList.toggle('light', savedTheme === 'light')
     document.documentElement.classList.toggle('dark', savedTheme === 'dark')
 
-    // Initialize analytics tracking
-    analyticsService.trackPageView(window.location.pathname)
-    
     // Make analytics available globally for navigation tracking
     ;(window as any).analyticsService = analyticsService
   }, [])
@@ -61,20 +59,52 @@ function App() {
         
         {/* Ambient Silk Fluid WebGL Background (Portfolio Signature Cyber Sky Blue) */}
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden transform-gpu will-change-transform">
-          <Silk
-            speed={3.5}
-            scale={1}
-            color="#38bdf8"
-            noiseIntensity={1.4}
-            rotation={0.1}
-          />
-          <div className="absolute inset-0 bg-ink/70 [.light_&]:bg-slate-50/75 transition-colors duration-300" />
+          {theme === 'light' ? (
+            <>
+              <SilkLight
+                color="#7dd3fc"
+                sheenColor="#ffffff"
+                speed={4}
+                scale={1}
+                rotation={0.1}
+                sheen={0.65}
+                depth={0.55}
+                glow={0.35}
+                noiseIntensity={1.1}
+                mouseInteraction
+                clickRipple
+                intro
+                lightMode
+              />
+              <div className="absolute inset-0 bg-white/25 pointer-events-none transition-colors duration-300" />
+            </>
+          ) : (
+            <>
+              <SilkLight
+                speed={3.5}
+                scale={1}
+                color="#38bdf8"
+                sheenColor="#ffffff"
+                noiseIntensity={1.4}
+                rotation={0.1}
+                sheen={0.5}
+                depth={0.5}
+                glow={0.3}
+                mouseInteraction
+                clickRipple
+                intro
+                lightMode={false}
+              />
+              <div className="absolute inset-0 bg-ink/70 transition-colors duration-300" />
+            </>
+          )}
         </div>
 
         <MicroInteractions />
         <Navbar isLoading={isLoading} />
         <ActionButton theme={theme} onToggleTheme={toggleTheme} />
         <VisitorAnalytics />
+        <CookieConsent isLoading={isLoading} />
 
         <main>
           <Hero />

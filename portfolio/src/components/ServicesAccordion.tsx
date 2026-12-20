@@ -124,8 +124,8 @@ export const ServicesAccordion: React.FC = () => {
                   key={service.id}
                   className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
                     isOpen
-                      ? 'bg-[#0B0F1C]/95 [.light_&]:bg-white border-primary/50 shadow-[0_10px_30px_rgba(0,0,0,0.5)] [.light_&]:shadow-xl'
-                      : 'bg-[#080B14]/60 [.light_&]:bg-slate-100/70 border-white/10 [.light_&]:border-slate-300/70 hover:border-white/20 [.light_&]:hover:border-slate-400'
+                      ? 'bg-[#0B0F1C]/95 [.light_&]:bg-gradient-to-br [.light_&]:from-white/90 [.light_&]:to-sky-50/85 border-primary/50 [.light_&]:border-teal-400/70 shadow-[0_10px_30px_rgba(0,0,0,0.5)] [.light_&]:shadow-xl [.light_&]:shadow-sky-500/15'
+                      : 'bg-[#080B14]/60 [.light_&]:bg-sky-50/65 border-white/10 [.light_&]:border-sky-200/80 hover:border-white/20 [.light_&]:hover:border-teal-400/60'
                   }`}
                 >
                   {/* Accordion Toggle Header */}
@@ -198,7 +198,7 @@ export const ServicesAccordion: React.FC = () => {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4 }}
-              className="rounded-3xl border border-white/15 [.light_&]:border-slate-300/80 bg-[#090C18]/95 [.light_&]:bg-white/95 backdrop-blur-md p-6 shadow-2xl [.light_&]:shadow-xl space-y-5 transform-gpu"
+              className="rounded-3xl border border-white/15 [.light_&]:border-sky-300/80 bg-[#090C18]/95 [.light_&]:bg-gradient-to-br [.light_&]:from-white/85 [.light_&]:via-sky-50/80 [.light_&]:to-indigo-50/75 backdrop-blur-md p-6 shadow-2xl [.light_&]:shadow-xl [.light_&]:shadow-sky-500/15 space-y-5 transform-gpu"
             >
               {/* Preview Image with Device Frame styling */}
               <div className="relative h-60 rounded-2xl overflow-hidden border border-white/10 [.light_&]:border-slate-200 bg-black/60 [.light_&]:bg-slate-100 shadow-inner">

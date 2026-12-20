@@ -93,7 +93,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isLoading = false }) => {
           transition={{ type: 'spring', stiffness: 320, damping: 28 }}
           className={`pointer-events-auto relative w-full flex items-center justify-between transition-all duration-500 overflow-hidden ${
             scrolled
-              ? 'h-14 sm:h-16 px-4 sm:px-6 rounded-full bg-[#060812]/85 [.light_&]:bg-white/90 backdrop-blur-2xl border border-white/10 [.light_&]:border-slate-300/80 shadow-[0_16px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(0,245,212,0.08)]'
+              ? 'h-14 sm:h-16 px-4 sm:px-6 rounded-full bg-[#060812]/90 [.light_&]:bg-gradient-to-r [.light_&]:from-white/85 [.light_&]:via-sky-50/85 [.light_&]:to-teal-50/85 backdrop-blur-md border border-white/10 [.light_&]:border-sky-300/80 shadow-[0_16px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(0,245,212,0.08)] [.light_&]:shadow-[0_12px_32px_rgba(2,132,199,0.16)]'
               : 'h-20 px-4 sm:px-8 rounded-none bg-transparent border-b border-transparent'
           }`}
         >
@@ -132,11 +132,11 @@ export const Navbar: React.FC<NavbarProps> = ({ isLoading = false }) => {
               {/* Availability Chip */}
               <div className="flex flex-col text-left">
                 <span className="text-[10px] text-slate-400 [.light_&]:text-slate-500 font-display uppercase tracking-wider">
-                  Available for roles
+                  Availability
                 </span>
                 <span className="text-xs text-white [.light_&]:text-slate-900 font-display font-medium flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-accent animate-ping inline-block shadow-[0_0_6px_#00FF87]" />
-                  2 Slots Open
+                  Available for Open Roles
                 </span>
               </div>
 
@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isLoading = false }) => {
           )}
 
           {/* Interactive Horizontal Nav Links with Magnetic Sliding Spotlight */}
-          <div className="hidden md:flex items-center gap-1 sm:gap-1.5 relative px-1 py-1 rounded-full bg-white/[0.03] [.light_&]:bg-slate-200/50 border border-white/5 [.light_&]:border-slate-300/40">
+          <div className="hidden md:flex items-center gap-1 sm:gap-1.5 relative px-1 py-1 rounded-full bg-white/[0.03] [.light_&]:bg-sky-100/75 border border-white/5 [.light_&]:border-sky-300/50">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id
               const isHovered = hoveredNav === link.name
@@ -175,7 +175,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isLoading = false }) => {
                   {(isHovered || (hoveredNav === null && isActive)) && (
                     <motion.div
                       layoutId="nav-spotlight-pill"
-                      className="absolute inset-0 rounded-full bg-white/10 [.light_&]:bg-white border border-white/15 [.light_&]:border-slate-300 shadow-[0_0_15px_rgba(0,245,212,0.18)] pointer-events-none"
+                      className="absolute inset-0 rounded-full bg-white/10 [.light_&]:bg-gradient-to-r [.light_&]:from-teal-50 [.light_&]:to-sky-100 border border-white/15 [.light_&]:border-teal-400/50 shadow-[0_0_15px_rgba(0,245,212,0.18)] pointer-events-none"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
@@ -205,10 +205,10 @@ export const Navbar: React.FC<NavbarProps> = ({ isLoading = false }) => {
               href="#contact"
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
-              className="group inline-flex items-center gap-2 rounded-full bg-white hover:bg-primary text-black px-4 sm:px-4.5 py-1.5 sm:py-2 text-xs font-display font-semibold transition-all shadow-md hover:shadow-[0_0_20px_rgba(0,245,212,0.4)] cursor-pointer shrink-0"
+              className="group inline-flex items-center gap-2 rounded-full bg-white [.light_&]:bg-gradient-to-r [.light_&]:from-teal-600 [.light_&]:to-sky-600 hover:bg-primary [.light_&]:hover:from-teal-500 [.light_&]:hover:to-sky-500 text-black [.light_&]:text-white px-4 sm:px-4.5 py-1.5 sm:py-2 text-xs font-display font-semibold transition-all shadow-md hover:shadow-[0_0_20px_rgba(0,245,212,0.4)] cursor-pointer shrink-0"
             >
               <span>Start a project</span>
-              <span className="w-5 h-5 rounded-full bg-black text-white flex items-center justify-center text-[10px] group-hover:bg-black group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">
+              <span className="w-5 h-5 rounded-full bg-black [.light_&]:bg-white/20 text-white flex items-center justify-center text-[10px] group-hover:bg-black [.light_&]:group-hover:bg-white/30 group-hover:text-primary [.light_&]:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">
                 <ArrowUpRight size={12} />
               </span>
             </motion.a>
@@ -233,7 +233,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isLoading = false }) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-            className="pointer-events-auto md:hidden mx-4 mt-2 rounded-3xl border border-white/10 [.light_&]:border-slate-300 bg-[#060812]/95 [.light_&]:bg-white/95 backdrop-blur-2xl p-6 shadow-2xl space-y-4"
+            className="pointer-events-auto md:hidden mx-4 mt-2 rounded-3xl border border-white/10 [.light_&]:border-slate-300 bg-[#060812]/95 [.light_&]:bg-white/95 backdrop-blur-md p-6 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between pb-3 border-b border-white/10 [.light_&]:border-slate-200">
               <span className="text-xs font-display uppercase tracking-widest text-slate-400">

@@ -114,12 +114,12 @@ export const DriftWall: React.FC<DriftWallProps> = ({
   const effectiveTileHeight = isMobile ? Math.min(tileHeight, 105) : tileHeight;
   const effectiveGap = isMobile ? Math.min(gap, 12) : gap;
 
-  // Compute effective columns dynamically, capping at 7 on desktop and 4 on mobile to prevent offscreen rendering
+  // Compute effective columns dynamically, capping at 5 on desktop and 3 on mobile for 60fps compositing
   const effectiveColumns = useMemo(() => {
-    if (isMobile) return 4;
+    if (isMobile) return 3;
     const colUnit = effectiveTileWidth + effectiveGap;
     const needed = Math.ceil((containerWidth || 1440) / colUnit) + 1;
-    return Math.min(Math.max(columns ?? 6, needed), 7);
+    return Math.min(Math.max(columns ?? 5, needed), 5);
   }, [containerWidth, effectiveTileWidth, effectiveGap, columns, isMobile]);
 
   const columnItems = useMemo(() => {
@@ -261,7 +261,7 @@ export const DriftWall: React.FC<DriftWallProps> = ({
           }
         }
       },
-      { rootMargin: '150px 0px' }
+      { rootMargin: '50px 0px' }
     );
 
     if (containerRef.current) {
@@ -415,7 +415,7 @@ export const DriftWall: React.FC<DriftWallProps> = ({
   const renderTile = (item: DriftWallItem, id: string, colIndex: number) => {
     const inner = (
       <span className="drift-wall__inner">
-        <img src={item.image} alt={item.title ?? ''} loading="lazy" decoding="async" draggable={false} />
+        <img src={item.image} alt={item.title ?? ''} loading="eager" decoding="async" draggable={false} />
         <span className="drift-wall__overlay" aria-hidden="true" />
         {item.title && (
           <span className="drift-wall__title" aria-hidden="true">

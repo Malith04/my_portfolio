@@ -3,56 +3,58 @@ import { motion } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
 import { Github, GitBranch, Star, Users, Calendar, TrendingUp, Code, Coffee } from 'lucide-react'
 
-const GitHubStats = () => {
-  const [stats] = useState({
-    totalRepos: 15,
-    totalCommits: 342,
-    totalStars: 28,
-    totalForks: 12,
-    contributionsThisYear: 156,
-    longestStreak: 23,
-    currentStreak: 7,
-    languagesUsed: 8
-  })
+const GITHUB_USERNAME = 'Malith04'
+const CACHE_KEY = `github_stats_v1_${GITHUB_USERNAME}`
+const CACHE_TTL_MS = 10 * 60 * 1000 // 10 minutes
 
-  const [isLoading, setIsLoading] = useState(true)
+interface LanguageItem {
+  name: string
+  percentage: number
+  color: string
+}
 
-  useEffect(() => {
-    // Simulate API call
-    const timer = setTimeout(() => {
-      setIsLoading(false)
-    }, 1500)
-    return () => clearTimeout(timer)
-  }, [])
+interface DayActivity {
+  day: string
+  commits: number
+}
 
-  const statCards = [
-    {
-      icon: <Github size={26} className="text-cyan-400" />,
-      label: 'Public Repos',
-      value: stats.totalRepos,
-      bgColor: 'bg-cyan-500/15 border border-cyan-500/30 text-cyan-400'
-    },
-    {
-      icon: <GitBranch size={26} className="text-emerald-400" />,
-      label: 'Total Commits',
-      value: stats.totalCommits,
-      bgColor: 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
-    },
-    {
-      icon: <Star size={26} className="text-amber-400" />,
-      label: 'Stars Earned',
-      value: stats.totalStars,
-      bgColor: 'bg-amber-500/15 border border-amber-500/30 text-amber-400'
-    },
-    {
-      icon: <Users size={26} className="text-purple-400" />,
-      label: 'Forks',
-      value: stats.totalForks,
-      bgColor: 'bg-purple-500/15 border border-purple-500/30 text-purple-400'
-    }
-  ]
+interface GitHubStatsData {
+  totalRepos: number
+  totalCommits: number
+  totalStars: number
+  totalForks: number
+  contributionsThisYear: number
+  longestStreak: number
+  currentStreak: number
+  activityData: DayActivity[]
+  languages: LanguageItem[]
+  isLive: boolean
+}
 
-  const activityData = [
+const LANGUAGE_COLORS: Record<string, string> = {
+  TypeScript: '#3178c6',
+  JavaScript: '#f7df1e',
+  Python: '#3572A5',
+  Java: '#b07219',
+  HTML: '#e34f26',
+  CSS: '#1572b6',
+  PHP: '#4F5D95',
+  'C#': '#178600',
+  C: '#555555',
+  'C++': '#f34b7d',
+  Dart: '#00B4AB',
+  Kotlin: '#A97BFF'
+}
+
+const DEFAULT_DATA: GitHubStatsData = {
+  totalRepos: 15,
+  totalCommits: 342,
+  totalStars: 28,
+  totalForks: 12,
+  contributionsThisYear: 156,
+  longestStreak: 23,
+  currentStreak: 7,
+  activityData: [
     { day: 'Mon', commits: 5 },
     { day: 'Tue', commits: 8 },
     { day: 'Wed', commits: 3 },
@@ -60,24 +62,243 @@ const GitHubStats = () => {
     { day: 'Fri', commits: 7 },
     { day: 'Sat', commits: 4 },
     { day: 'Sun', commits: 6 }
-  ]
-
-  const languages = [
-    { name: 'JavaScript', percentage: 35, color: '#f7df1e' },
-    { name: 'TypeScript', percentage: 25, color: '#3178c6' },
-    { name: 'React', percentage: 20, color: '#61dafb' },
-    { name: 'CSS', percentage: 10, color: '#1572b6' },
-    { name: 'HTML', percentage: 6, color: '#e34f26' },
+  ],
+  languages: [
+    { name: 'TypeScript', percentage: 38, color: '#3178c6' },
+    { name: 'JavaScript', percentage: 30, color: '#f7df1e' },
+    { name: 'CSS', percentage: 12, color: '#1572b6' },
+    { name: 'Java', percentage: 10, color: '#b07219' },
+    { name: 'Python', percentage: 6, color: '#3572A5' },
     { name: 'Others', percentage: 4, color: '#6b7280' }
+  ],
+  isLive: false
+}
+
+function computeStreaks(contributions: Array<{ date: string; count: number }>) {
+  if (!contributions.length) return { currentStreak: 0, longestStreak: 0 }
+
+  let longestStreak = 0
+  let running = 0
+  for (const day of contributions) {
+    if (day.count > 0) {
+      running += 1
+      if (running > longestStreak) longestStreak = running
+    } else {
+      running = 0
+    }
+  }
+
+  // Current streak: count backwards from today (or yesterday if today has 0 commits yet)
+  let currentStreak = 0
+  let i = contributions.length - 1
+  if (i >= 0 && contributions[i].count === 0) {
+    i -= 1
+  }
+  while (i >= 0 && contributions[i].count > 0) {
+    currentStreak += 1
+    i -= 1
+  }
+
+  return { currentStreak, longestStreak }
+}
+
+const GitHubStats = () => {
+  const [data, setData] = useState<GitHubStatsData>(DEFAULT_DATA)
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+
+    const loadGitHubStats = async () => {
+      // Check sessionStorage cache first to avoid hitting GitHub's 60 req/hr unauthenticated limit
+      try {
+        const cachedRaw = sessionStorage.getItem(CACHE_KEY)
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw) as { ts: number; payload: GitHubStatsData }
+          if (Date.now() - cached.ts < CACHE_TTL_MS) {
+            if (!cancelled) {
+              setData(cached.payload)
+              setIsLoading(false)
+            }
+            return
+          }
+        }
+      } catch {
+        // Ignore storage access errors
+      }
+
+      try {
+        const [userRes, reposRes, contribRes] = await Promise.all([
+          fetch(`https://api.github.com/users/${GITHUB_USERNAME}`),
+          fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`),
+          fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`)
+        ])
+
+        if (!userRes.ok || !reposRes.ok) {
+          throw new Error('GitHub REST API request failed')
+        }
+
+        const userJson = await userRes.json()
+        const reposJson: Array<{
+          stargazers_count?: number
+          forks_count?: number
+          language?: string | null
+          size?: number
+          fork?: boolean
+        }> = await reposRes.json()
+
+        const totalRepos = typeof userJson.public_repos === 'number' ? userJson.public_repos : reposJson.length
+        const totalStars = reposJson.reduce((sum, r) => sum + (r.stargazers_count || 0), 0)
+        const totalForks = reposJson.reduce((sum, r) => sum + (r.forks_count || 0), 0)
+
+        // Calculate language distribution across owned repositories
+        const langCounts: Record<string, number> = {}
+        for (const repo of reposJson) {
+          if (repo.language) {
+            const weight = Math.max(1, repo.size || 1)
+            langCounts[repo.language] = (langCounts[repo.language] || 0) + weight
+          }
+        }
+        const totalLangWeight = Object.values(langCounts).reduce((a, b) => a + b, 0)
+        let languages: LanguageItem[] = DEFAULT_DATA.languages
+        if (totalLangWeight > 0) {
+          const sorted = Object.entries(langCounts).sort((a, b) => b[1] - a[1])
+          const top5 = sorted.slice(0, 5)
+          const top5Weight = top5.reduce((sum, [, w]) => sum + w, 0)
+          const othersWeight = totalLangWeight - top5Weight
+
+          languages = top5.map(([name, weight]) => ({
+            name,
+            percentage: Math.max(1, Math.round((weight / totalLangWeight) * 100)),
+            color: LANGUAGE_COLORS[name] || '#38bdf8'
+          }))
+
+          if (othersWeight > 0) {
+            languages.push({
+              name: 'Others',
+              percentage: Math.max(1, Math.round((othersWeight / totalLangWeight) * 100)),
+              color: '#6b7280'
+            })
+          }
+        }
+
+        // Contributions & weekly activity
+        let contributionsThisYear = DEFAULT_DATA.contributionsThisYear
+        let totalCommits = DEFAULT_DATA.totalCommits
+        let longestStreak = DEFAULT_DATA.longestStreak
+        let currentStreak = DEFAULT_DATA.currentStreak
+        let activityData = DEFAULT_DATA.activityData
+
+        if (contribRes.ok) {
+          const contribJson: {
+            total?: { lastYear?: number }
+            contributions?: Array<{ date: string; count: number }>
+          } = await contribRes.json()
+
+          if (typeof contribJson.total?.lastYear === 'number') {
+            contributionsThisYear = contribJson.total.lastYear
+            totalCommits = contribJson.total.lastYear
+          }
+
+          if (Array.isArray(contribJson.contributions) && contribJson.contributions.length > 0) {
+            const streaks = computeStreaks(contribJson.contributions)
+            longestStreak = streaks.longestStreak
+            currentStreak = streaks.currentStreak
+
+            // Last 7 days mapped to Mon-Sun labels
+            const last7 = contribJson.contributions.slice(-7)
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+            activityData = last7.map((d) => {
+              const dt = new Date(`${d.date}T00:00:00`)
+              return {
+                day: dayNames[dt.getDay()],
+                commits: d.count
+              }
+            })
+          }
+        }
+
+        const nextPayload: GitHubStatsData = {
+          totalRepos,
+          totalCommits,
+          totalStars,
+          totalForks,
+          contributionsThisYear,
+          longestStreak,
+          currentStreak,
+          activityData,
+          languages,
+          isLive: true
+        }
+
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), payload: nextPayload }))
+        } catch {
+          // Ignore storage quota errors
+        }
+
+        if (!cancelled) {
+          setData(nextPayload)
+        }
+      } catch {
+        // Keep graceful fallback values if offline or rate-limited
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadGitHubStats()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const maxWeeklyCommits = Math.max(1, ...data.activityData.map((d) => d.commits))
+
+  const statCards = [
+    {
+      icon: <Github size={26} className="text-cyan-400" />,
+      label: 'Public Repos',
+      value: data.totalRepos,
+      bgColor: 'bg-cyan-500/15 border border-cyan-500/30 text-cyan-400'
+    },
+    {
+      icon: <GitBranch size={26} className="text-emerald-400" />,
+      label: 'Yearly Contributions',
+      value: data.totalCommits,
+      bgColor: 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
+    },
+    {
+      icon: <Star size={26} className="text-amber-400" />,
+      label: 'Stars Earned',
+      value: data.totalStars,
+      bgColor: 'bg-amber-500/15 border border-amber-500/30 text-amber-400'
+    },
+    {
+      icon: <Users size={26} className="text-purple-400" />,
+      label: 'Forks',
+      value: data.totalForks,
+      bgColor: 'bg-purple-500/15 border border-purple-500/30 text-purple-400'
+    }
   ]
 
   return (
     <section id="github" className="py-20 px-4 relative z-10">
       <div className="max-w-7xl mx-auto">
         <AnimatedSectionHeader className="text-center mb-14 relative z-10">
-          <p className="section-kicker mb-3 font-display font-semibold tracking-[0.22em] text-[#00f5d4]">
-            Development Activity
-          </p>
+          <div className="inline-flex items-center gap-2 mb-3">
+            <p className="section-kicker font-display font-semibold tracking-[0.22em] text-[#00f5d4]">
+              Development Activity
+            </p>
+            {data.isLive && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono font-semibold text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                LIVE @{GITHUB_USERNAME}
+              </span>
+            )}
+          </div>
           <h2 className="section-title text-white text-3xl sm:text-4xl md:text-5xl font-display font-semibold tracking-tight">
             GitHub <span className="text-gradient">Statistics</span>
           </h2>
@@ -94,7 +315,7 @@ const GitHubStats = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
+              transition={{ delay: index * 0.08 }}
               whileHover={{ y: -5, scale: 1.02 }}
               className="surface-card p-4 sm:p-6 text-center hover:shadow-xl transition-all group"
             >
@@ -103,12 +324,12 @@ const GitHubStats = () => {
               </div>
               <div className="text-3xl font-display font-bold text-white mb-2">
                 {isLoading ? (
-                  <div className="h-8 bg-slate-700 rounded animate-pulse" />
+                  <div className="h-8 w-16 mx-auto bg-slate-700/60 rounded animate-pulse" />
                 ) : (
                   <motion.span
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ delay: index * 0.1 + 0.5 }}
+                    transition={{ duration: 0.3 }}
                   >
                     {stat.value}
                   </motion.span>
@@ -133,39 +354,39 @@ const GitHubStats = () => {
               </div>
               <div>
                 <h3 className="text-xl font-display font-semibold text-white">Weekly Activity</h3>
-                <p className="text-slate-400 text-sm">Commits this week</p>
+                <p className="text-slate-400 text-sm">Contributions over the last 7 days</p>
               </div>
             </div>
 
             <div className="space-y-4">
-              {activityData.map((day, index) => (
-                <div key={day.day} className="flex items-center gap-4">
+              {data.activityData.map((day, index) => (
+                <div key={`${day.day}-${index}`} className="flex items-center gap-4">
                   <span className="text-slate-400 text-sm w-8">{day.day}</span>
-                  <div className="flex-1 h-6 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="flex-1 h-6 bg-slate-800 [.light_&]:bg-slate-200 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
-                      whileInView={{ width: `${(day.commits / 12) * 100}%` }}
+                      whileInView={{ width: `${(day.commits / maxWeeklyCommits) * 100}%` }}
                       viewport={{ once: true }}
-                      transition={{ delay: index * 0.1, duration: 0.8 }}
+                      transition={{ delay: index * 0.08, duration: 0.6 }}
                       className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full"
                     />
                   </div>
-                  <span className="text-green-400 text-sm font-medium w-8">{day.commits}</span>
+                  <span className="text-green-400 [.light_&]:text-emerald-600 text-sm font-medium w-8 text-right">{day.commits}</span>
                 </div>
               ))}
             </div>
 
             <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-white/10">
               <div className="text-center">
-                <div className="text-2xl font-bold text-green-400">{stats.contributionsThisYear}</div>
+                <div className="text-2xl font-bold text-green-400">{data.contributionsThisYear}</div>
                 <div className="text-xs text-slate-400">This Year</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-orange-400">{stats.longestStreak}</div>
+                <div className="text-2xl font-bold text-orange-400">{data.longestStreak}</div>
                 <div className="text-xs text-slate-400">Longest Streak</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-blue-400">{stats.currentStreak}</div>
+                <div className="text-2xl font-bold text-blue-400">{data.currentStreak}</div>
                 <div className="text-xs text-slate-400">Current Streak</div>
               </div>
             </div>
@@ -184,12 +405,12 @@ const GitHubStats = () => {
               </div>
               <div>
                 <h3 className="text-xl font-display font-semibold text-white">Languages Used</h3>
-                <p className="text-slate-400 text-sm">Most used technologies</p>
+                <p className="text-slate-400 text-sm">Across public repositories</p>
               </div>
             </div>
 
             <div className="space-y-4">
-              {languages.map((lang, index) => (
+              {data.languages.map((lang, index) => (
                 <div key={lang.name} className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -201,12 +422,12 @@ const GitHubStats = () => {
                     </div>
                     <span className="text-slate-400 text-sm">{lang.percentage}%</span>
                   </div>
-                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-2 bg-slate-800 [.light_&]:bg-slate-200 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       whileInView={{ width: `${lang.percentage}%` }}
                       viewport={{ once: true }}
-                      transition={{ delay: index * 0.1, duration: 0.8 }}
+                      transition={{ delay: index * 0.08, duration: 0.6 }}
                       className="h-full rounded-full"
                       style={{ backgroundColor: lang.color }}
                     />
@@ -227,14 +448,14 @@ const GitHubStats = () => {
         {/* GitHub Profile Link */}
         <div className="text-center mt-12 relative z-20">
           <a
-            href="https://github.com/Malith04"
+            href={`https://github.com/${GITHUB_USERNAME}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 hover:from-slate-800 hover:to-slate-700 rounded-full font-display font-semibold text-white border border-slate-600/80 hover:border-primary/60 transition-all duration-300 hover:scale-105 active:scale-95 shadow-xl hover:shadow-[0_0_30px_rgba(0,245,212,0.25)]"
+            className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 [.light_&]:from-teal-700 [.light_&]:via-sky-700 [.light_&]:to-indigo-700 hover:from-slate-800 hover:to-slate-700 [.light_&]:hover:from-teal-600 [.light_&]:hover:to-indigo-600 rounded-full font-display font-semibold text-white text-white-keep border border-slate-600/80 [.light_&]:border-teal-500/40 hover:border-primary/60 transition-all duration-300 hover:scale-105 active:scale-95 shadow-xl hover:shadow-[0_0_30px_rgba(0,245,212,0.25)]"
           >
-            <Github size={20} className="text-primary" />
+            <Github size={20} className="text-primary [.light_&]:text-cyan-200" />
             <span>View Full GitHub Profile</span>
-            <TrendingUp size={16} className="text-[#00FF87]" />
+            <TrendingUp size={16} className="text-[#00FF87] [.light_&]:text-emerald-300" />
           </a>
         </div>
       </div>

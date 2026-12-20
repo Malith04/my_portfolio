@@ -6,8 +6,8 @@ const About = () => {
   const cards = [
     {
       icon: <Briefcase size={26} />,
-      title: 'Full Stack Developer Intern @ Innovior',
-      description: 'Contributing to full-stack software development projects and working on real-world applications at Innovior (Pvt) Ltd. Engineering with Next.js, Nest.JS, MongoDB, AWS S3, and Figma.'
+      title: 'Full Stack Developer Intern @ Innovior (May – Nov 2026)',
+      description: 'Contributed to full-stack software development projects and real-world applications at Innovior (Pvt) Ltd. Engineered with Next.js, Nest.JS, MongoDB, AWS S3, RESTful APIs, and Figma.'
     },
     {
       badgeImage: '/images/nibm-logo.png',
@@ -24,7 +24,7 @@ const About = () => {
   ]
 
   const stats = [
-    { icon: <Briefcase size={22} />, number: 'Innovior', label: 'Full Stack Intern', isText: true },
+    { icon: <Briefcase size={22} />, number: 'Innovior', label: 'Intern (May–Nov 2026)', isText: true },
     { icon: <Code size={22} />, number: '15+', label: 'Projects Delivered', isText: true },
     { icon: <GraduationCap size={22} />, number: 'NIBM', label: 'BSc & HNDSE (UG)', isText: true },
     { icon: <Sparkles size={22} />, number: '11 Yrs', label: 'Dharmaraja College', isText: true }
@@ -50,7 +50,7 @@ const About = () => {
             <div className="space-y-3 sm:space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/40 bg-primary/10 text-primary text-[11px] sm:text-xs font-display font-semibold uppercase tracking-wider">
                 <span className="w-2 h-2 rounded-full bg-accent animate-ping" />
-                Full Stack Developer Intern @ Innovior
+                Full Stack Software Engineer • Ex-Intern @ Innovior
               </div>
 
               <h3 className="text-2xl sm:text-4xl font-display font-semibold text-white [.light_&]:text-slate-900 tracking-tight leading-tight">
@@ -58,7 +58,7 @@ const About = () => {
               </h3>
               
               <p className="text-slate-300 [.light_&]:text-slate-600 leading-relaxed font-display text-xs sm:text-base">
-                I am a Full Stack Developer Intern at <strong className="text-white [.light_&]:text-slate-900">Innovior</strong> and a Computer Science undergraduate at <strong className="text-white [.light_&]:text-slate-900">NIBM</strong>, following an enriching 11-year collegiate foundation at <strong className="text-white [.light_&]:text-slate-900">Dharmaraja College, Kandy (2013–2024)</strong>.
+                I am a Computer Science undergraduate at <strong className="text-white [.light_&]:text-slate-900">NIBM</strong> with industry experience as a Full Stack Developer Intern at <strong className="text-white [.light_&]:text-slate-900">Innovior (Pvt) Ltd (May – Nov 2026)</strong>, following an enriching 11-year collegiate foundation at <strong className="text-white [.light_&]:text-slate-900">Dharmaraja College, Kandy (2013–2024)</strong>.
               </p>
 
               <p className="text-slate-400 [.light_&]:text-slate-500 leading-relaxed font-display text-xs sm:text-sm">

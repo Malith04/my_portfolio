@@ -147,10 +147,10 @@ export const MetricsSection: React.FC = () => {
       {/* Desktop Sticky Stage: Padded top (pt-20) to ensure zero navbar collision on all laptop heights */}
       <div className="hidden lg:flex sticky top-0 h-screen w-full items-center justify-center overflow-hidden z-20 pt-20 pb-8">
         
-        {/* Pure Solid Black Background Canvas (Grid squares completely removed - 100% clean solid black) */}
+        {/* Pure Solid Black / Deep Midnight Blue Background Canvas */}
         <motion.div
           style={{ opacity: canvasOpacity }}
-          className="absolute inset-0 bg-black [.light_&]:bg-[#F6F4EE] transition-colors pointer-events-none"
+          className="absolute inset-0 bg-black [.light_&]:bg-gradient-to-br [.light_&]:from-[#020617] [.light_&]:via-[#050c24] [.light_&]:to-[#020817] transition-colors pointer-events-none"
         />
 
         {/* 3-Column Stage: Balanced and comfortable spacing fitting every screen height */}
@@ -168,10 +168,10 @@ export const MetricsSection: React.FC = () => {
               }}
               className="space-y-2 flex flex-col items-end text-right"
             >
-              <div className="text-5xl xl:text-6xl 2xl:text-7xl font-display font-bold tracking-tight leading-none select-none bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              <div className="text-5xl xl:text-6xl 2xl:text-7xl font-display font-bold tracking-tight leading-none select-none bg-gradient-to-r from-primary to-accent [.light_&]:from-[#00f5d4] [.light_&]:to-[#00ff87] bg-clip-text text-transparent">
                 <AnimatedCounter value={15} suffix="+" duration={1.2} trigger={isCounting} />
               </div>
-              <div className="text-[10px] xl:text-[11px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 max-w-[190px] leading-relaxed">
+              <div className="text-[10px] xl:text-[11px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-300 max-w-[190px] leading-relaxed">
                 SUCCESSFULLY SHIPPED A TOTAL OF 15+ PRODUCTION SYSTEMS
               </div>
             </motion.div>
@@ -185,10 +185,10 @@ export const MetricsSection: React.FC = () => {
               }}
               className="space-y-2 flex flex-col items-end text-right"
             >
-              <div className="text-5xl xl:text-6xl 2xl:text-7xl font-display font-bold tracking-tight leading-none select-none bg-gradient-to-r from-cyber-sky to-primary bg-clip-text text-transparent">
+              <div className="text-5xl xl:text-6xl 2xl:text-7xl font-display font-bold tracking-tight leading-none select-none bg-gradient-to-r from-cyber-sky to-primary [.light_&]:from-[#38bdf8] [.light_&]:to-[#00f5d4] bg-clip-text text-transparent">
                 <AnimatedCounter value={100} suffix="%" duration={1.5} trigger={isCounting} />
               </div>
-              <div className="text-[10px] xl:text-[11px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 max-w-[190px] leading-relaxed">
+              <div className="text-[10px] xl:text-[11px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-300 max-w-[190px] leading-relaxed">
                 PRODUCTION TYPE-SAFETY &amp; ZERO RUNTIME COMPROMISES
               </div>
             </motion.div>
@@ -203,13 +203,13 @@ export const MetricsSection: React.FC = () => {
             className="relative w-[350px] xl:w-[380px] h-[380px] xl:h-[400px] shrink-0 flex flex-col items-center justify-between p-6 sm:p-7 overflow-hidden rounded-[24px] z-30 shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
           >
             {/* Layer 1: Website Container Styling (Visible initially at start on website background) */}
-            <div className="absolute inset-0 bg-[#090C16]/90 [.light_&]:bg-white/95 border border-white/10 [.light_&]:border-slate-300/70 backdrop-blur-2xl rounded-[inherit]" />
+            <div className="absolute inset-0 bg-[#090C16]/94 [.light_&]:bg-gradient-to-br [.light_&]:from-white/90 [.light_&]:to-sky-100/85 border border-white/10 [.light_&]:border-sky-300/70 backdrop-blur-md rounded-[inherit]" />
             <div className="absolute top-0 right-0 w-56 h-56 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 
             {/* Layer 2: Deep Black Card Overlay (Fades in when animation begins) */}
             <motion.div
               style={{ opacity: cardBlackOpacity }}
-              className="absolute inset-0 bg-[#030408] [.light_&]:bg-white border border-white/[0.12] [.light_&]:border-slate-300/80 rounded-[inherit] shadow-[0_30px_100px_rgba(0,0,0,0.95)] [.light_&]:shadow-[0_20px_50px_rgba(0,0,0,0.08)] pointer-events-none"
+              className="absolute inset-0 bg-[#030408] [.light_&]:bg-gradient-to-br [.light_&]:from-white/92 [.light_&]:via-sky-50/90 [.light_&]:to-violet-50/90 border border-white/[0.12] [.light_&]:border-sky-300/80 rounded-[inherit] shadow-[0_30px_100px_rgba(0,0,0,0.95)] [.light_&]:shadow-[0_20px_50px_rgba(2,132,199,0.16)] pointer-events-none"
             >
               <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.03] via-transparent to-accent/[0.02]" />
             </motion.div>
@@ -261,10 +261,10 @@ export const MetricsSection: React.FC = () => {
               }}
               className="space-y-2 flex flex-col items-start text-left"
             >
-              <div className="text-5xl xl:text-6xl 2xl:text-7xl font-display font-bold tracking-tight leading-none select-none bg-gradient-to-r from-secondary via-cyber-sky to-primary bg-clip-text text-transparent">
+              <div className="text-5xl xl:text-6xl 2xl:text-7xl font-display font-bold tracking-tight leading-none select-none bg-gradient-to-r from-secondary via-cyber-sky to-primary [.light_&]:from-[#a855f7] [.light_&]:via-[#38bdf8] [.light_&]:to-[#00f5d4] bg-clip-text text-transparent">
                 <AnimatedCounter value={11} suffix=" Yrs" duration={1.1} trigger={isCounting} />
               </div>
-              <div className="text-[10px] xl:text-[11px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 max-w-[190px] leading-relaxed">
+              <div className="text-[10px] xl:text-[11px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-300 max-w-[190px] leading-relaxed">
                 ALMA MATER FOUNDATION DHARMARAJA COLLEGE KANDY
               </div>
             </motion.div>
@@ -278,11 +278,11 @@ export const MetricsSection: React.FC = () => {
               }}
               className="space-y-2 flex flex-col items-start text-left"
             >
-              <div className="text-5xl xl:text-6xl 2xl:text-7xl font-display font-bold tracking-tight leading-none select-none text-white [.light_&]:text-slate-900 hover:text-gradient transition-all">
+              <div className="text-5xl xl:text-6xl 2xl:text-7xl font-display font-bold tracking-tight leading-none select-none text-white text-white-keep hover:text-gradient transition-all">
                 Innovior
               </div>
-              <div className="text-[10px] xl:text-[11px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 max-w-[190px] leading-relaxed">
-                FULL STACK DEVELOPER INTERN &amp; ENTERPRISE SYSTEMS
+              <div className="text-[10px] xl:text-[11px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-300 max-w-[190px] leading-relaxed">
+                FULL STACK INTERN (MAY–NOV 2026) &amp; ENTERPRISE SYSTEMS
               </div>
             </motion.div>
 
@@ -319,7 +319,7 @@ export const MetricsSection: React.FC = () => {
         {/* Mobile Typographic Stats with Count-Up */}
         <div className="grid grid-cols-2 gap-5 sm:gap-8 pt-2">
           <div className="space-y-1.5">
-            <div className="text-3xl sm:text-5xl font-display font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            <div className="text-3xl sm:text-5xl font-display font-bold bg-gradient-to-r from-primary to-accent [.light_&]:from-teal-700 [.light_&]:to-emerald-600 bg-clip-text text-transparent">
               <AnimatedCounter value={15} suffix="+" duration={1.2} trigger={true} />
             </div>
             <div className="text-[10px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
@@ -327,7 +327,7 @@ export const MetricsSection: React.FC = () => {
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="text-3xl sm:text-5xl font-display font-bold bg-gradient-to-r from-cyber-sky to-primary bg-clip-text text-transparent">
+            <div className="text-3xl sm:text-5xl font-display font-bold bg-gradient-to-r from-cyber-sky to-primary [.light_&]:from-sky-600 [.light_&]:to-teal-600 bg-clip-text text-transparent">
               <AnimatedCounter value={100} suffix="%" duration={1.5} trigger={true} />
             </div>
             <div className="text-[10px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
@@ -335,7 +335,7 @@ export const MetricsSection: React.FC = () => {
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="text-3xl sm:text-5xl font-display font-bold bg-gradient-to-r from-secondary via-cyber-sky to-primary bg-clip-text text-transparent">
+            <div className="text-3xl sm:text-5xl font-display font-bold bg-gradient-to-r from-secondary via-cyber-sky to-primary [.light_&]:from-violet-700 [.light_&]:via-sky-600 [.light_&]:to-teal-600 bg-clip-text text-transparent">
               <AnimatedCounter value={11} suffix=" Yrs" duration={1.1} trigger={true} />
             </div>
             <div className="text-[10px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
@@ -347,7 +347,7 @@ export const MetricsSection: React.FC = () => {
               Innovior
             </div>
             <div className="text-[10px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
-              FULL STACK DEVELOPER INTERN
+              FULL STACK INTERN (MAY–NOV 2026)
             </div>
           </div>
         </div>
