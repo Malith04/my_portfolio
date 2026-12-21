@@ -4,7 +4,7 @@ import AnimatedSectionHeader from './AnimatedSectionHeader'
 import { Github, GitBranch, Star, Users, Calendar, TrendingUp, Code, Coffee } from 'lucide-react'
 
 const GITHUB_USERNAME = 'Malith04'
-const CACHE_KEY = `github_stats_v1_${GITHUB_USERNAME}`
+const CACHE_KEY = `github_stats_v2_${GITHUB_USERNAME}`
 const CACHE_TTL_MS = 10 * 60 * 1000 // 10 minutes
 
 interface LanguageItem {
@@ -128,10 +128,11 @@ const GitHubStats = () => {
       }
 
       try {
+        const currentYear = new Date().getFullYear()
         const [userRes, reposRes, contribRes] = await Promise.all([
           fetch(`https://api.github.com/users/${GITHUB_USERNAME}`),
           fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`),
-          fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`)
+          fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=${currentYear}`)
         ])
 
         if (!userRes.ok || !reposRes.ok) {
@@ -191,30 +192,38 @@ const GitHubStats = () => {
 
         if (contribRes.ok) {
           const contribJson: {
-            total?: { lastYear?: number }
+            total?: Record<string, number>
             contributions?: Array<{ date: string; count: number }>
           } = await contribRes.json()
 
-          if (typeof contribJson.total?.lastYear === 'number') {
-            contributionsThisYear = contribJson.total.lastYear
-            totalCommits = contribJson.total.lastYear
+          const yearTotal = contribJson.total?.[String(currentYear)]
+          if (typeof yearTotal === 'number') {
+            contributionsThisYear = yearTotal
+            totalCommits = yearTotal
           }
 
           if (Array.isArray(contribJson.contributions) && contribJson.contributions.length > 0) {
-            const streaks = computeStreaks(contribJson.contributions)
-            longestStreak = streaks.longestStreak
-            currentStreak = streaks.currentStreak
+            // Exclude future dates in the calendar year so streaks and last 7 days end today
+            const now = new Date()
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+            const upToToday = contribJson.contributions.filter((d) => d.date <= todayStr)
 
-            // Last 7 days mapped to Mon-Sun labels
-            const last7 = contribJson.contributions.slice(-7)
-            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-            activityData = last7.map((d) => {
-              const dt = new Date(`${d.date}T00:00:00`)
-              return {
-                day: dayNames[dt.getDay()],
-                commits: d.count
-              }
-            })
+            if (upToToday.length > 0) {
+              const streaks = computeStreaks(upToToday)
+              longestStreak = streaks.longestStreak
+              currentStreak = streaks.currentStreak
+
+              // Last 7 days ending today mapped to Sun-Sat labels
+              const last7 = upToToday.slice(-7)
+              const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+              activityData = last7.map((d) => {
+                const dt = new Date(`${d.date}T00:00:00`)
+                return {
+                  day: dayNames[dt.getDay()],
+                  commits: d.count
+                }
+              })
+            }
           }
         }
 
