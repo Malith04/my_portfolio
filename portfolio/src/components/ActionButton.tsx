@@ -1,8 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Sun,
-  Moon,
   X,
   Send,
   Plus,
@@ -14,15 +12,9 @@ import {
   Minimize2,
   Mic,
   Pause,
-  Play,
-  ChevronRight
+  Play
 } from 'lucide-react'
 import { getIntelligentReply } from '../utils/malithAssistant'
-
-interface ActionButtonProps {
-  theme: 'dark' | 'light'
-  onToggleTheme: () => void
-}
 
 interface ChatMessage {
   text: string
@@ -100,12 +92,37 @@ const CyberAIIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
   </svg>
 )
 
-const ActionButton = ({ theme, onToggleTheme }: ActionButtonProps) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+const ActionButton = () => {
   const [isChatOpen, setIsChatOpen] = useState(false)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
   const [scrolledPastHero, setScrolledPastHero] = useState(false)
+  const [windowSize, setWindowSize] = useState<{ w: number; h: number }>(() => {
+    if (typeof window === 'undefined') return { w: 410, h: 540 }
+    return {
+      w: Math.min(410, window.innerWidth - 32),
+      h: Math.min(540, window.innerHeight - 104)
+    }
+  })
+  const [windowPos, setWindowPos] = useState<{ x: number; y: number }>(() => {
+    if (typeof window === 'undefined') return { x: 24, y: 80 }
+    const w = Math.min(410, window.innerWidth - 32)
+    const h = Math.min(540, window.innerHeight - 104)
+    return {
+      x: Math.max(16, window.innerWidth - w - 24),
+      y: Math.max(16, Math.min(window.innerHeight - h - 72, Math.round((window.innerHeight - h) / 2)))
+    }
+  })
+  const interactionRef = useRef<{
+    type: 'drag' | 'resize'
+    dir?: string
+    startX: number
+    startY: number
+    startW: number
+    startH: number
+    startPosX: number
+    startPosY: number
+  } | null>(null)
   const [isTyping, setIsTyping] = useState(false)
   const [copiedMsgIndex, setCopiedMsgIndex] = useState<number | null>(null)
   const [voiceState, setVoiceState] = useState<'idle' | 'listening' | 'paused'>('idle')
@@ -155,6 +172,134 @@ const ActionButton = ({ theme, onToggleTheme }: ActionButtonProps) => {
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  // Keep chat window clamped inside viewport when browser resizes
+  useEffect(() => {
+    const handleViewportResize = () => {
+      const maxW = Math.max(300, window.innerWidth - 16)
+      const maxH = Math.max(340, window.innerHeight - 16)
+      setWindowSize((prev) => {
+        const w = Math.min(prev.w, maxW)
+        const h = Math.min(prev.h, maxH)
+        setWindowPos((p) => ({
+          x: Math.max(8, Math.min(p.x, window.innerWidth - w - 8)),
+          y: Math.max(8, Math.min(p.y, window.innerHeight - h - 8))
+        }))
+        return { w, h }
+      })
+    }
+    window.addEventListener('resize', handleViewportResize)
+    return () => window.removeEventListener('resize', handleViewportResize)
+  }, [])
+
+  // Pointer drag & resize handlers
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      const active = interactionRef.current
+      if (!active) return
+
+      const dx = e.clientX - active.startX
+      const dy = e.clientY - active.startY
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+
+      if (active.type === 'drag') {
+        const nextX = Math.max(8, Math.min(vw - active.startW - 8, active.startPosX + dx))
+        const nextY = Math.max(8, Math.min(vh - active.startH - 8, active.startPosY + dy))
+        setWindowPos({ x: nextX, y: nextY })
+        return
+      }
+
+      if (active.type === 'resize' && active.dir) {
+        const minW = Math.min(300, vw - 16)
+        const minH = Math.min(340, vh - 16)
+        let nextW = active.startW
+        let nextH = active.startH
+        let nextX = active.startPosX
+        let nextY = active.startPosY
+
+        if (active.dir.includes('e')) {
+          nextW = Math.max(minW, Math.min(vw - active.startPosX - 8, active.startW + dx))
+        }
+        if (active.dir.includes('s')) {
+          nextH = Math.max(minH, Math.min(vh - active.startPosY - 8, active.startH + dy))
+        }
+        if (active.dir.includes('w')) {
+          const maxLeftDelta = active.startW - minW
+          const minLeftDelta = -(active.startPosX - 8)
+          const clampedDx = Math.max(minLeftDelta, Math.min(maxLeftDelta, dx))
+          nextX = active.startPosX + clampedDx
+          nextW = active.startW - clampedDx
+        }
+        if (active.dir.includes('n')) {
+          const maxTopDelta = active.startH - minH
+          const minTopDelta = -(active.startPosY - 8)
+          const clampedDy = Math.max(minTopDelta, Math.min(maxTopDelta, dy))
+          nextY = active.startPosY + clampedDy
+          nextH = active.startH - clampedDy
+        }
+
+        setWindowSize({ w: nextW, h: nextH })
+        setWindowPos({ x: nextX, y: nextY })
+      }
+    }
+
+    const handlePointerUp = () => {
+      interactionRef.current = null
+    }
+
+    window.addEventListener('pointermove', handlePointerMove)
+    window.addEventListener('pointerup', handlePointerUp)
+    window.addEventListener('pointercancel', handlePointerUp)
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('pointerup', handlePointerUp)
+      window.removeEventListener('pointercancel', handlePointerUp)
+    }
+  }, [])
+
+  const startDrag = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('button, a, input')) return
+    e.preventDefault()
+    interactionRef.current = {
+      type: 'drag',
+      startX: e.clientX,
+      startY: e.clientY,
+      startW: windowSize.w,
+      startH: windowSize.h,
+      startPosX: windowPos.x,
+      startPosY: windowPos.y
+    }
+  }
+
+  const startResize = (dir: string) => (e: React.PointerEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    interactionRef.current = {
+      type: 'resize',
+      dir,
+      startX: e.clientX,
+      startY: e.clientY,
+      startW: windowSize.w,
+      startH: windowSize.h,
+      startPosX: windowPos.x,
+      startPosY: windowPos.y
+    }
+  }
+
+  const toggleExpandSize = () => {
+    const nextExpanded = !isExpanded
+    setIsExpanded(nextExpanded)
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const targetW = nextExpanded ? Math.min(540, vw - 24) : Math.min(410, vw - 32)
+    const targetH = nextExpanded ? Math.min(660, vh - 32) : Math.min(540, vh - 104)
+    setWindowSize({ w: targetW, h: targetH })
+    setWindowPos((prev) => ({
+      x: Math.max(8, Math.min(prev.x, vw - targetW - 8)),
+      y: Math.max(8, Math.min(prev.y, vh - targetH - 8))
+    }))
+  }
 
   useEffect(() => {
     if (isChatOpen && !isHistoryOpen) {
@@ -390,105 +535,84 @@ const ActionButton = ({ theme, onToggleTheme }: ActionButtonProps) => {
 
   return (
     <>
-      {/* Floating Cyber Action Hub */}
-      <motion.div
-        className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 z-50"
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-      >
-        <div className="relative flex items-center justify-center">
-          {/* Subtle Orbital Pulse Ring */}
-          <span className="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-[#00F5D4]/35 via-[#38BDF8]/30 to-[#00FF87]/35 blur-md animate-pulse pointer-events-none" />
-
-          <motion.button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
-            aria-label="Open assistant & theme controls"
-            className="relative w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-[#00F5D4] via-[#38BDF8] to-[#00FF87] p-[2px] shadow-[0_0_28px_rgba(0,245,212,0.45)] cursor-pointer"
+      {/* Right-Edge Docked Cyber AI HUD Tab */}
+      <AnimatePresence>
+        {!isChatOpen && (
+          <motion.div
+            className="fixed right-0 top-1/2 -translate-y-1/2 z-50"
+            initial={{ x: 64, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: 64, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 24 }}
           >
-            <span className="w-full h-full rounded-full bg-[#060a16] [.light_&]:bg-white flex items-center justify-center text-[#00F5D4] [.light_&]:text-teal-600 transition-transform duration-300">
-              <motion.span
-                animate={{ rotate: isMenuOpen ? 90 : 0 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-              >
-                <CyberAIIcon className="w-7 h-7" />
-              </motion.span>
-            </span>
-            {/* Live Online Dot */}
-            <span className="absolute top-0 right-0 w-3.5 h-3.5 rounded-full bg-[#00FF87] border-2 border-[#060a16] [.light_&]:border-white shadow-[0_0_8px_#00FF87]" />
-          </motion.button>
-        </div>
-
-        {/* Animated Action Menu */}
-        <AnimatePresence>
-          {isMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: 16, scale: 0.92 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.92 }}
-              transition={{ type: 'spring', stiffness: 340, damping: 24 }}
-              className="absolute bottom-18 sm:bottom-20 right-0 bg-[#070b18]/95 [.light_&]:bg-white/95 backdrop-blur-md border border-[#00F5D4]/30 [.light_&]:border-slate-300 rounded-2xl p-2 space-y-1.5 min-w-[230px] shadow-[0_20px_50px_rgba(0,0,0,0.75)] [.light_&]:shadow-xl"
+            <motion.button
+              type="button"
+              onClick={() => setIsChatOpen(true)}
+              whileHover={{ x: -3 }}
+              whileTap={{ scale: 0.96 }}
+              aria-label="Open Malith AI assistant"
+              title="Ask Malith AI"
+              className="group relative flex flex-col items-center gap-2.5 py-3.5 px-2.5 rounded-l-2xl bg-[#060a16]/90 [.light_&]:bg-white/95 backdrop-blur-md border border-r-0 border-[#00F5D4]/35 [.light_&]:border-sky-300/80 shadow-[-6px_0_28px_rgba(0,245,212,0.18)] [.light_&]:shadow-[-6px_0_24px_rgba(2,132,199,0.16)] cursor-pointer overflow-hidden"
             >
-              <button
-                onClick={() => {
-                  setIsChatOpen(true)
-                  setIsMenuOpen(false)
-                }}
-                className="w-full flex items-center justify-between gap-3 px-3.5 py-3 bg-gradient-to-r from-[#00F5D4]/15 to-[#38BDF8]/10 hover:from-[#00F5D4]/25 hover:to-[#38BDF8]/20 border border-[#00F5D4]/25 rounded-xl transition-all text-white [.light_&]:text-slate-900 cursor-pointer font-display font-medium text-sm group"
-              >
-                <span className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-[#00F5D4]/20 text-[#00F5D4] [.light_&]:text-teal-700 flex items-center justify-center">
-                    <CyberAIIcon className="w-4 h-4" />
-                  </span>
-                  <span>Ask Malith AI</span>
-                </span>
-                <ChevronRight size={15} className="text-[#00F5D4] group-hover:translate-x-0.5 transition-transform" />
-              </button>
+              {/* Left-edge Cyber Gradient Accent Strip */}
+              <span className="absolute left-0 top-2 bottom-2 w-[2.5px] rounded-full bg-gradient-to-b from-[#00F5D4] via-[#38BDF8] to-[#00FF87] opacity-85 group-hover:opacity-100 transition-opacity" />
 
-              <button
-                onClick={() => {
-                  onToggleTheme()
-                  setIsMenuOpen(false)
-                }}
-                className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-white/10 [.light_&]:hover:bg-slate-100 rounded-xl transition-all text-slate-200 [.light_&]:text-slate-800 cursor-pointer font-display font-medium text-sm"
-              >
-                <span className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-white/5 [.light_&]:bg-slate-100 flex items-center justify-center">
-                    {theme === 'dark' ? (
-                      <Sun size={15} className="text-amber-400" />
-                    ) : (
-                      <Moon size={15} className="text-slate-700" />
-                    )}
-                  </span>
-                  <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
-                </span>
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+              {/* Cyber AI Icon + Live Online Dot */}
+              <span className="relative flex items-center justify-center text-[#00F5D4] [.light_&]:text-teal-600 group-hover:scale-110 transition-transform">
+                <CyberAIIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#00FF87] border-2 border-[#060a16] [.light_&]:border-white shadow-[0_0_8px_#00FF87] animate-pulse" />
+              </span>
 
-      {/* Upgraded Cyber Glassmorphic Chatbot Window */}
+              {/* Vertical HUD Label */}
+              <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] font-mono font-semibold tracking-[0.2em] uppercase text-slate-200 [.light_&]:text-slate-700 group-hover:text-[#00F5D4] [.light_&]:group-hover:text-teal-600 transition-colors select-none">
+                Ask AI
+              </span>
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Upgraded Draggable & Resizable Cyber Glassmorphic Chatbot Window */}
       <AnimatePresence>
         {isChatOpen && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.88, y: 36 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.88, y: 36 }}
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.94 }}
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-            className={`fixed bottom-4 right-4 sm:bottom-8 sm:right-8 z-50 flex flex-col overflow-hidden rounded-3xl border border-[#38BDF8]/30 [.light_&]:border-slate-300 bg-[#060b18]/95 [.light_&]:bg-white/95 backdrop-blur-md shadow-[0_25px_70px_rgba(0,0,0,0.85),0_0_40px_rgba(56,189,248,0.16)] [.light_&]:shadow-2xl [.light_&]:text-slate-900 transition-all duration-300 ${
-              isExpanded
-                ? 'w-[calc(100vw-2rem)] sm:w-[520px] h-[640px] max-h-[88vh]'
-                : 'w-[calc(100vw-2rem)] sm:w-[410px] h-[540px] max-h-[84vh]'
-            }`}
+            style={{
+              left: windowPos.x,
+              top: windowPos.y,
+              width: windowSize.w,
+              height: windowSize.h
+            }}
+            className="fixed z-50 flex flex-col overflow-hidden rounded-3xl border border-[#38BDF8]/30 [.light_&]:border-slate-300 bg-[#060b18]/95 [.light_&]:bg-white/95 backdrop-blur-md shadow-[0_25px_70px_rgba(0,0,0,0.85),0_0_40px_rgba(56,189,248,0.16)] [.light_&]:shadow-2xl [.light_&]:text-slate-900"
           >
+            {/* Edge & Corner Resize Handles */}
+            <div onPointerDown={startResize('n')} className="absolute top-0 left-3 right-3 h-1.5 cursor-ns-resize z-30" />
+            <div onPointerDown={startResize('s')} className="absolute bottom-0 left-3 right-3 h-1.5 cursor-ns-resize z-30" />
+            <div onPointerDown={startResize('w')} className="absolute left-0 top-3 bottom-3 w-1.5 cursor-ew-resize z-30" />
+            <div onPointerDown={startResize('e')} className="absolute right-0 top-3 bottom-3 w-1.5 cursor-ew-resize z-30" />
+            <div onPointerDown={startResize('nw')} className="absolute top-0 left-0 w-3.5 h-3.5 cursor-nwse-resize z-40" />
+            <div onPointerDown={startResize('ne')} className="absolute top-0 right-0 w-3.5 h-3.5 cursor-nesw-resize z-40" />
+            <div onPointerDown={startResize('sw')} className="absolute bottom-0 left-0 w-3.5 h-3.5 cursor-nesw-resize z-40" />
+            <div
+              onPointerDown={startResize('se')}
+              title="Drag to resize"
+              className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize z-40 flex items-end justify-end p-1"
+            >
+              <span className="w-2 h-2 border-r-2 border-b-2 border-[#00F5D4]/60 [.light_&]:border-teal-600/60 rounded-br-[2px]" />
+            </div>
+
             {/* Top Cyber Gradient Accent Line */}
             <div className="h-[2px] w-full bg-gradient-to-r from-[#00F5D4] via-[#38BDF8] to-[#00FF87]" />
 
-            {/* Header with New Chat (+), History, Expand, and Close */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 [.light_&]:border-slate-200 bg-gradient-to-r from-[#38BDF8]/10 via-transparent to-[#00F5D4]/10 [.light_&]:bg-slate-50">
+            {/* Draggable Header with New Chat (+), History, Expand, and Close */}
+            <div
+              onPointerDown={startDrag}
+              title="Drag to move window"
+              className="flex items-center justify-between px-4 py-3 border-b border-white/10 [.light_&]:border-slate-200 bg-gradient-to-r from-[#38BDF8]/10 via-transparent to-[#00F5D4]/10 [.light_&]:bg-slate-50 cursor-grab active:cursor-grabbing select-none"
+            >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00F5D4] via-[#38BDF8] to-[#00FF87] p-[1.5px] flex-shrink-0 shadow-[0_0_15px_rgba(0,245,212,0.35)]">
                   <div className="w-full h-full rounded-[10px] bg-[#060b18] [.light_&]:bg-white flex items-center justify-center text-[#00F5D4] [.light_&]:text-teal-700">
@@ -542,7 +666,7 @@ const ActionButton = ({ theme, onToggleTheme }: ActionButtonProps) => {
 
                 {/* Expand / Collapse Button (Desktop) */}
                 <button
-                  onClick={() => setIsExpanded(!isExpanded)}
+                  onClick={toggleExpandSize}
                   title={isExpanded ? 'Compact view' : 'Expand view'}
                   aria-label="Toggle chat size"
                   className="hidden sm:flex p-2 rounded-xl hover:bg-white/10 [.light_&]:hover:bg-slate-200 text-slate-400 hover:text-white [.light_&]:text-slate-600 transition-colors cursor-pointer"

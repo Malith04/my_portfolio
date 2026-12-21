@@ -101,8 +101,8 @@ function App() {
         </div>
 
         <MicroInteractions />
-        <Navbar isLoading={isLoading} />
-        <ActionButton theme={theme} onToggleTheme={toggleTheme} />
+        <Navbar isLoading={isLoading} theme={theme} onToggleTheme={toggleTheme} />
+        <ActionButton />
         <VisitorAnalytics />
         <CookieConsent isLoading={isLoading} />
 

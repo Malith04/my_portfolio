@@ -14,6 +14,28 @@ const VisitorAnalytics = () => {
   const [isVisible, setIsVisible] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [scrolledPastHero, setScrolledPastHero] = useState(false)
+  const [canShowWidget, setCanShowWidget] = useState(false)
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('owner') === 'malith') {
+        localStorage.setItem('portfolio_owner_analytics', 'true')
+      } else if (params.get('owner') === 'off') {
+        localStorage.removeItem('portfolio_owner_analytics')
+      }
+
+      const isLocal =
+        import.meta.env.DEV ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1'
+      const isOwnerBrowser = localStorage.getItem('portfolio_owner_analytics') === 'true'
+
+      setCanShowWidget(isLocal || isOwnerBrowser)
+    } catch {
+      setCanShowWidget(import.meta.env.DEV)
+    }
+  }, [])
 
   const loadAnalytics = () => {
     try {
@@ -49,7 +71,7 @@ const VisitorAnalytics = () => {
     }
   }, [isVisible])
 
-  if (!scrolledPastHero) return null
+  if (!canShowWidget || !scrolledPastHero) return null
 
   return (
     <motion.div

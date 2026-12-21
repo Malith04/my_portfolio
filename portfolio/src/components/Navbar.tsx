@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion'
-import { Menu, X, ArrowUpRight, MapPin } from 'lucide-react'
+import { Menu, X, ArrowUpRight, MapPin, Sun, Moon } from 'lucide-react'
 
 interface NavbarProps {
   isLoading?: boolean
+  theme?: 'dark' | 'light'
+  onToggleTheme?: () => void
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ isLoading = false }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  isLoading = false,
+  theme = 'dark',
+  onToggleTheme
+}) => {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
@@ -194,10 +200,29 @@ export const Navbar: React.FC<NavbarProps> = ({ isLoading = false }) => {
           <div className="hidden sm:flex items-center gap-3">
             {/* Scrolled Compact Status Beacon */}
             {scrolled && (
-              <div className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-display text-slate-300">
+              <div className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 [.light_&]:bg-sky-100/80 border border-white/10 [.light_&]:border-sky-300/60 text-[11px] font-display text-slate-300 [.light_&]:text-slate-700">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse shadow-[0_0_6px_#00FF87]" />
                 <span>Available</span>
               </div>
+            )}
+
+            {/* Theme Toggle Button */}
+            {onToggleTheme && (
+              <motion.button
+                type="button"
+                onClick={onToggleTheme}
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.94 }}
+                aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 [.light_&]:bg-sky-100/80 [.light_&]:hover:bg-sky-200/80 border border-white/10 [.light_&]:border-sky-300/60 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                {theme === 'dark' ? (
+                  <Sun size={16} className="text-amber-400" />
+                ) : (
+                  <Moon size={16} className="text-slate-700" />
+                )}
+              </motion.button>
             )}
 
             {/* Aerodynamic CTA Pill */}
@@ -214,14 +239,32 @@ export const Navbar: React.FC<NavbarProps> = ({ isLoading = false }) => {
             </motion.a>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden text-white [.light_&]:text-slate-900 p-2 cursor-pointer focus:outline-none"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-          >
-            {isOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          {/* Mobile Controls: Theme Toggle + Menu Button */}
+          <div className="md:hidden flex items-center gap-1.5">
+            {onToggleTheme && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 [.light_&]:bg-sky-100/80 [.light_&]:hover:bg-sky-200/80 border border-white/10 [.light_&]:border-sky-300/60 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                {theme === 'dark' ? (
+                  <Sun size={16} className="text-amber-400" />
+                ) : (
+                  <Moon size={16} className="text-slate-700" />
+                )}
+              </button>
+            )}
+
+            <button
+              className="text-white [.light_&]:text-slate-900 p-2 cursor-pointer focus:outline-none"
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label="Toggle menu"
+            >
+              {isOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
         </motion.nav>
       </div>
 
