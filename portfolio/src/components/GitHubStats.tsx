@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
-import { Github, GitBranch, Star, Users, Calendar, TrendingUp, Code, Coffee } from 'lucide-react'
+import { Github, GitBranch, Star, Users, Calendar, TrendingUp, Code, Coffee, GitCommitHorizontal, Sparkles, ExternalLink } from 'lucide-react'
 
 const GITHUB_USERNAME = 'Malith04'
-const CACHE_KEY = `github_stats_v2_${GITHUB_USERNAME}`
+const CACHE_KEY = `github_stats_v3_${GITHUB_USERNAME}`
 const CACHE_TTL_MS = 10 * 60 * 1000 // 10 minutes
 
 interface LanguageItem {
@@ -18,6 +18,14 @@ interface DayActivity {
   commits: number
 }
 
+interface LatestActivity {
+  repoName: string
+  repoUrl: string
+  message: string
+  pushedAt: string
+  language: string | null
+}
+
 interface GitHubStatsData {
   totalRepos: number
   totalCommits: number
@@ -28,6 +36,7 @@ interface GitHubStatsData {
   currentStreak: number
   activityData: DayActivity[]
   languages: LanguageItem[]
+  latestActivity?: LatestActivity | null
   isLive: boolean
 }
 
@@ -129,10 +138,11 @@ const GitHubStats = () => {
 
       try {
         const currentYear = new Date().getFullYear()
-        const [userRes, reposRes, contribRes] = await Promise.all([
+        const [userRes, reposRes, contribRes, eventsRes] = await Promise.all([
           fetch(`https://api.github.com/users/${GITHUB_USERNAME}`),
-          fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`),
-          fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=${currentYear}`)
+          fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=pushed`),
+          fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=${currentYear}`),
+          fetch(`https://api.github.com/users/${GITHUB_USERNAME}/events/public?per_page=10`).catch(() => null)
         ])
 
         if (!userRes.ok || !reposRes.ok) {
@@ -141,6 +151,10 @@ const GitHubStats = () => {
 
         const userJson = await userRes.json()
         const reposJson: Array<{
+          name?: string
+          html_url?: string
+          description?: string | null
+          pushed_at?: string
           stargazers_count?: number
           forks_count?: number
           language?: string | null
@@ -227,6 +241,46 @@ const GitHubStats = () => {
           }
         }
 
+        // Determine latest live activity from PushEvent or most recently pushed repo
+        let latestActivity: LatestActivity | null = null
+        try {
+          if (eventsRes && eventsRes.ok) {
+            const eventsJson: Array<{
+              type?: string
+              created_at?: string
+              repo?: { name?: string }
+              payload?: { commits?: Array<{ message?: string }> }
+            }> = await eventsRes.json()
+            const pushEvent = eventsJson.find((ev) => ev.type === 'PushEvent' && ev.payload?.commits?.length)
+            if (pushEvent && pushEvent.repo?.name) {
+              latestActivity = {
+                repoName: pushEvent.repo.name.replace(`${GITHUB_USERNAME}/`, ''),
+                repoUrl: `https://github.com/${pushEvent.repo.name}`,
+                message: pushEvent.payload!.commits![0]?.message?.split('\n')[0] || 'Pushed latest updates',
+                pushedAt: pushEvent.created_at || new Date().toISOString(),
+                language: null
+              }
+            }
+          }
+        } catch {
+          // Ignore optional events parse errors
+        }
+
+        if (!latestActivity && reposJson.length > 0) {
+          const latestRepo = [...reposJson].sort((a, b) =>
+            (b.pushed_at || '').localeCompare(a.pushed_at || '')
+          )[0]
+          if (latestRepo?.name) {
+            latestActivity = {
+              repoName: latestRepo.name,
+              repoUrl: latestRepo.html_url || `https://github.com/${GITHUB_USERNAME}/${latestRepo.name}`,
+              message: latestRepo.description || 'Active repository development & updates',
+              pushedAt: latestRepo.pushed_at || new Date().toISOString(),
+              language: latestRepo.language || null
+            }
+          }
+        }
+
         const nextPayload: GitHubStatsData = {
           totalRepos,
           totalCommits,
@@ -237,6 +291,7 @@ const GitHubStats = () => {
           currentStreak,
           activityData,
           languages,
+          latestActivity,
           isLive: true
         }
 
@@ -453,6 +508,62 @@ const GitHubStats = () => {
             </div>
           </motion.div>
         </div>
+
+        {/* Live Latest Commit & Currently Building Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mt-8 surface-card rounded-2xl p-5 sm:p-6 border border-[#00F5D4]/25 [.light_&]:border-sky-300/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[#00F5D4]/15 [.light_&]:bg-teal-100 border border-[#00F5D4]/30 [.light_&]:border-teal-300 flex items-center justify-center text-[#00F5D4] [.light_&]:text-teal-700 shrink-0">
+              <GitCommitHorizontal size={20} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#00FF87] [.light_&]:text-emerald-700 font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-[#00FF87] animate-pulse" />
+                  Latest GitHub Activity
+                </span>
+                {data.latestActivity?.language && (
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 [.light_&]:bg-sky-100 text-slate-300 [.light_&]:text-sky-800">
+                    {data.latestActivity.language}
+                  </span>
+                )}
+              </div>
+              {data.latestActivity ? (
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                  <a
+                    href={data.latestActivity.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-display font-semibold text-white [.light_&]:text-slate-900 hover:text-[#00F5D4] [.light_&]:hover:text-teal-700 transition-colors"
+                  >
+                    <span>{data.latestActivity.repoName}</span>
+                    <ExternalLink size={12} />
+                  </a>
+                  <span className="text-slate-500">•</span>
+                  <span className="text-slate-300 [.light_&]:text-slate-600 truncate max-w-xl">
+                    {data.latestActivity.message}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-sm text-slate-300 [.light_&]:text-slate-600">
+                  Syncing latest public repository activity...
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.04] [.light_&]:bg-sky-50 border border-white/10 [.light_&]:border-sky-200 text-xs font-display text-slate-300 [.light_&]:text-slate-700 shrink-0">
+            <Sparkles size={14} className="text-[#38BDF8] [.light_&]:text-sky-600 shrink-0" />
+            <span>
+              <strong className="text-white [.light_&]:text-slate-900">Currently Building:</strong>{' '}
+              Next.js 15 + NestJS &amp; AI/IoT Systems
+            </span>
+          </div>
+        </motion.div>
 
         {/* GitHub Profile Link */}
         <div className="text-center mt-12 relative z-20">

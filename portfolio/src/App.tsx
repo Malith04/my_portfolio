@@ -25,6 +25,8 @@ import MetricsSection from './components/MetricsSection'
 import ServicesAccordion from './components/ServicesAccordion'
 import FooterCTA from './components/FooterCTA'
 import SmoothScroll from './components/SmoothScroll'
+import CommandPalette from './components/CommandPalette'
+import Testimonials from './components/Testimonials'
 import { analyticsService } from './services/analytics'
 
 function App() {
@@ -103,6 +105,7 @@ function App() {
         <MicroInteractions />
         <Navbar isLoading={isLoading} theme={theme} onToggleTheme={toggleTheme} />
         <ActionButton />
+        <CommandPalette theme={theme} onToggleTheme={toggleTheme} />
         <VisitorAnalytics />
         <CookieConsent isLoading={isLoading} />
 
@@ -120,6 +123,7 @@ function App() {
           <TechStackComparison />
           <Experience />
           <AchievementTimeline />
+          <Testimonials />
           <Blog />
           <Contact />
         </main>

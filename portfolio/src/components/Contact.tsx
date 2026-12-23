@@ -8,7 +8,8 @@ import {
   Send,
   Radio,
   ShieldCheck,
-  Clock
+  Clock,
+  Calendar
 } from 'lucide-react'
 
 const WhatsAppIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
@@ -535,6 +536,23 @@ const Contact = () => {
                 {isSent ? <Check size={17} /> : <Send size={17} />}
                 <span>{isSent ? 'Email Client Opened!' : 'Send Message'}</span>
               </motion.button>
+
+              {/* One-Click Book a 15-Min Intro Call */}
+              <div className="pt-3 border-t border-white/10 [.light_&]:border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-slate-300 [.light_&]:text-slate-600">
+                  <Calendar size={15} className="text-[#38BDF8] [.light_&]:text-sky-600 shrink-0" />
+                  <span>Prefer a quick live chat or technical screen?</span>
+                </div>
+                <a
+                  href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=15-Min+Intro+Call+with+Malith+Rajamanthri&details=Quick+intro+call+to+discuss+software+engineering+roles+or+project+collaboration.&add=malithrajamanthri@gmail.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/15 [.light_&]:bg-sky-50 [.light_&]:hover:bg-sky-100 border border-white/15 [.light_&]:border-sky-300 text-xs font-display font-semibold text-[#00F5D4] [.light_&]:text-teal-700 transition-colors shrink-0"
+                >
+                  <span>Book 15-Min Intro Call</span>
+                  <ArrowUpRight size={14} />
+                </a>
+              </div>
             </form>
           </motion.div>
         </div>

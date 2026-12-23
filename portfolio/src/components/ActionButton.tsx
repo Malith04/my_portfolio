@@ -169,8 +169,16 @@ const ActionButton = () => {
     const handleScroll = () => {
       setScrolledPastHero(window.scrollY > 350)
     }
+    const handleOpenAI = () => {
+      setScrolledPastHero(true)
+      setIsChatOpen(true)
+    }
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    window.addEventListener('open-malith-ai', handleOpenAI)
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('open-malith-ai', handleOpenAI)
+    }
   }, [])
 
   // Keep chat window clamped inside viewport when browser resizes

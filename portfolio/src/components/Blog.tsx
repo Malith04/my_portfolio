@@ -577,7 +577,7 @@ Happy coding! 🚀
               </div>
 
               {/* Content */}
-              <div data-lenis-prevent className="p-4 sm:p-6 overflow-y-auto max-h-[60vh] no-scrollbar">
+              <div data-lenis-prevent className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto no-scrollbar">
                 <div className="prose prose-invert [.light_&]:prose-neutral max-w-none text-xs sm:text-sm leading-relaxed text-slate-300 [.light_&]:text-slate-700">
                   <div className="whitespace-pre-wrap">{selectedPost.content}</div>
                 </div>

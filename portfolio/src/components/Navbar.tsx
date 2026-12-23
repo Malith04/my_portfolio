@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion'
-import { Menu, X, ArrowUpRight, MapPin, Sun, Moon } from 'lucide-react'
+import { Menu, X, ArrowUpRight, MapPin, Sun, Moon, Search } from 'lucide-react'
 
 interface NavbarProps {
   isLoading?: boolean
@@ -205,6 +205,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Available</span>
               </div>
             )}
+
+            {/* Command Palette Trigger */}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
+              aria-label="Open command palette (Ctrl+K)"
+              title="Quick Search (Ctrl+K)"
+              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/15 [.light_&]:bg-sky-100/80 [.light_&]:hover:bg-sky-200/80 border border-white/10 [.light_&]:border-sky-300/60 text-[11px] font-mono text-slate-300 [.light_&]:text-slate-700 transition-colors cursor-pointer shrink-0"
+            >
+              <Search size={12} className="text-primary [.light_&]:text-teal-600" />
+              <span>Ctrl K</span>
+            </button>
 
             {/* Theme Toggle Button */}
             {onToggleTheme && (

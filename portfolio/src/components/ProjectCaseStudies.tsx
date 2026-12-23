@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
 import { 
@@ -12,11 +12,17 @@ import {
   TrendingUp,
   Users,
   Clock,
-  Star
+  Star,
+  Cpu,
+  ArrowRight,
+  Share2,
+  Check
 } from 'lucide-react'
 
 const ProjectCaseStudies = () => {
   const [selectedProject, setSelectedProject] = useState<number | null>(null)
+  const [activeArchNode, setActiveArchNode] = useState<number>(0)
+  const [copiedLink, setCopiedLink] = useState(false)
 
   const caseStudies = [
     {
@@ -185,9 +191,9 @@ const ProjectCaseStudies = () => {
       ],
       
       links: {
-        live: "#",
+        live: "",
         github: "https://github.com/Malith04/ImpactEcho",
-        demo: "https://github.com/Malith04/ImpactEcho"
+        demo: ""
       }
     },
     {
@@ -268,14 +274,57 @@ const ProjectCaseStudies = () => {
       ],
       
       links: {
-        live: "https://agrosmart-demo.vercel.app",
-        github: "https://github.com/malith/agrosmart-2.0",
-        demo: "https://youtube.com/watch?v=demo3"
+        live: "",
+        github: "https://github.com/JayamalNarampanawa/AgroSmart.git",
+        demo: ""
       }
     }
   ]
 
   const selectedCase = selectedProject ? caseStudies.find(cs => cs.id === selectedProject) : null
+
+  const openCaseStudy = (id: number | null) => {
+    setSelectedProject(id)
+    setActiveArchNode(0)
+    try {
+      const url = new URL(window.location.href)
+      if (id !== null) {
+        url.searchParams.set('case', String(id))
+      } else {
+        url.searchParams.delete('case')
+      }
+      window.history.replaceState({}, '', url.toString())
+    } catch {
+      // Ignore history errors
+    }
+  }
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const caseParam = params.get('case')
+      if (caseParam) {
+        const idNum = Number(caseParam)
+        if (caseStudies.some((c) => c.id === idNum)) {
+          setSelectedProject(idNum)
+          setTimeout(() => {
+            document.getElementById('case-studies')?.scrollIntoView({ behavior: 'smooth' })
+          }, 250)
+        }
+      }
+    } catch {
+      // Ignore URL parse errors
+    }
+  }, [])
+
+  const copyCaseLink = () => {
+    if (!selectedCase) return
+    const url = new URL(window.location.href)
+    url.searchParams.set('case', String(selectedCase.id))
+    navigator.clipboard?.writeText(url.toString())
+    setCopiedLink(true)
+    setTimeout(() => setCopiedLink(false), 1800)
+  }
 
   return (
     <section id="case-studies" className="py-24 px-4 relative overflow-hidden">
@@ -305,7 +354,7 @@ const ProjectCaseStudies = () => {
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.35, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
               className="surface-card overflow-hidden hover:border-primary/50 transition-all group cursor-pointer"
-              onClick={() => setSelectedProject(project.id)}
+              onClick={() => openCaseStudy(project.id)}
             >
               {/* Project Image */}
               <div className="aspect-video bg-gradient-to-br from-primary/20 to-accent/20 relative overflow-hidden">
@@ -381,24 +430,24 @@ const ProjectCaseStudies = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-2.5 sm:p-4"
-              onClick={() => setSelectedProject(null)}
+              onClick={() => openCaseStudy(null)}
             >
               <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.9, opacity: 0 }}
-                className="bg-black/95 border border-white/10 rounded-2xl max-w-6xl w-full max-h-[92vh] overflow-hidden"
+                className="flex flex-col bg-black/95 border border-white/10 rounded-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Header */}
-                <div className="p-4 sm:p-6 border-b border-white/10">
+                <div className="shrink-0 p-4 sm:p-6 border-b border-white/10">
                   <div className="flex items-start justify-between gap-4 mb-3 sm:mb-4">
                     <div className="flex-1 min-w-0">
                       <h1 className="text-lg sm:text-3xl font-display font-bold mb-1 leading-snug">{selectedCase.title}</h1>
                       <p className="text-slate-400 text-xs sm:text-sm">{selectedCase.subtitle}</p>
                     </div>
                     <button
-                      onClick={() => setSelectedProject(null)}
+                      onClick={() => openCaseStudy(null)}
                       className="text-slate-400 [.light_&]:text-slate-600 hover:text-white [.light_&]:hover:text-slate-900 transition-colors text-xl sm:text-2xl p-1 cursor-pointer shrink-0"
                     >
                       ✕
@@ -423,7 +472,7 @@ const ProjectCaseStudies = () => {
                 </div>
 
                 {/* Content */}
-                <div data-lenis-prevent className="p-4 sm:p-6 overflow-y-auto max-h-[68vh] space-y-6 sm:space-y-8 no-scrollbar">
+                <div data-lenis-prevent className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto space-y-6 sm:space-y-8 no-scrollbar">
                   {/* Overview */}
                   <div>
                     <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
@@ -465,6 +514,61 @@ const ProjectCaseStudies = () => {
                           <p className="text-sm text-slate-400">{approach.details}</p>
                         </div>
                       ))}
+                    </div>
+                  </div>
+
+                  {/* Interactive System Architecture Diagram */}
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                      <h3 className="text-xl font-bold flex items-center gap-2">
+                        <Cpu className="text-primary" size={20} />
+                        Interactive System Architecture
+                      </h3>
+                      <span className="text-[11px] font-mono text-slate-400">
+                        Click any node to inspect layer details
+                      </span>
+                    </div>
+
+                    <div className="surface-card p-4 sm:p-5 space-y-4">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-1.5 overflow-x-auto pb-1">
+                        {selectedCase.solution.approach.map((node, idx) => {
+                          const isActive = activeArchNode === idx
+                          return (
+                            <div key={node.title} className="flex flex-col sm:flex-row items-center gap-1.5 flex-1 min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => setActiveArchNode(idx)}
+                                className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer ${
+                                  isActive
+                                    ? 'bg-gradient-to-r from-[#00F5D4]/20 to-[#38BDF8]/20 border-[#00F5D4]/60 [.light_&]:from-teal-50 [.light_&]:to-sky-50 [.light_&]:border-teal-500 shadow-[0_0_18px_rgba(0,245,212,0.18)]'
+                                    : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10 [.light_&]:bg-slate-50 [.light_&]:hover:bg-slate-100 [.light_&]:border-slate-200'
+                                }`}
+                              >
+                                <div className="text-[10px] font-mono uppercase tracking-wider text-primary [.light_&]:text-teal-700">
+                                  Layer 0{idx + 1}
+                                </div>
+                                <div className="text-xs font-display font-semibold text-white [.light_&]:text-slate-900 truncate mt-0.5">
+                                  {node.title}
+                                </div>
+                              </button>
+                              {idx < selectedCase.solution.approach.length - 1 && (
+                                <ArrowRight size={14} className="text-primary/70 shrink-0 rotate-90 sm:rotate-0" />
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+
+                      {selectedCase.solution.approach[activeArchNode] && (
+                        <div className="p-3.5 rounded-xl bg-black/30 [.light_&]:bg-sky-50/70 border border-white/10 [.light_&]:border-sky-200 text-sm">
+                          <div className="font-display font-semibold text-[#00F5D4] [.light_&]:text-teal-700 mb-1">
+                            {selectedCase.solution.approach[activeArchNode].title}
+                          </div>
+                          <p className="text-slate-300 [.light_&]:text-slate-700 text-xs sm:text-sm leading-relaxed">
+                            {selectedCase.solution.approach[activeArchNode].details}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -527,18 +631,18 @@ const ProjectCaseStudies = () => {
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-white/10">
-                  <div className="flex flex-wrap gap-4 justify-center">
-                    {selectedCase.links.live && (
+                <div className="shrink-0 p-4 sm:p-5 border-t border-white/10">
+                  <div className="flex flex-wrap gap-3 justify-center">
+                    {selectedCase.links.live && selectedCase.links.live !== '#' && (
                       <motion.a
                         href={selectedCase.links.live}
                         target="_blank"
                         rel="noopener noreferrer"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-accent [.light_&]:from-teal-600 [.light_&]:to-emerald-500 rounded-xl font-semibold text-ink [.light_&]:text-white shadow-md"
+                        className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary to-accent [.light_&]:from-teal-600 [.light_&]:to-emerald-500 rounded-xl font-semibold text-ink [.light_&]:text-white text-sm shadow-md"
                       >
-                        <ExternalLink size={20} />
+                        <ExternalLink size={18} />
                         View Live Project
                       </motion.a>
                     )}
@@ -549,25 +653,35 @@ const ProjectCaseStudies = () => {
                         rel="noopener noreferrer"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        className="flex items-center gap-2 px-6 py-3 bg-white/10 [.light_&]:bg-slate-900 hover:bg-white/20 [.light_&]:hover:bg-teal-600 border border-white/20 [.light_&]:border-slate-800 rounded-xl font-semibold text-white text-white-keep shadow-sm transition-colors"
+                        className="flex items-center gap-2 px-5 py-2.5 bg-white/10 [.light_&]:bg-slate-900 hover:bg-white/20 [.light_&]:hover:bg-teal-600 border border-white/20 [.light_&]:border-slate-800 rounded-xl font-semibold text-white text-white-keep text-sm shadow-sm transition-colors"
                       >
-                        <Github size={20} />
+                        <Github size={18} />
                         View Code
                       </motion.a>
                     )}
-                    {selectedCase.links.demo && (
+                    {selectedCase.links.demo && selectedCase.links.demo !== '#' && (
                       <motion.a
                         href={selectedCase.links.demo}
                         target="_blank"
                         rel="noopener noreferrer"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        className="flex items-center gap-2 px-6 py-3 bg-white/10 [.light_&]:bg-sky-50 hover:bg-white/20 [.light_&]:hover:bg-sky-100 border border-white/20 [.light_&]:border-sky-300 rounded-xl font-semibold text-white [.light_&]:text-sky-800 shadow-sm transition-colors"
+                        className="flex items-center gap-2 px-5 py-2.5 bg-white/10 [.light_&]:bg-sky-50 hover:bg-white/20 [.light_&]:hover:bg-sky-100 border border-white/20 [.light_&]:border-sky-300 rounded-xl font-semibold text-white [.light_&]:text-sky-800 text-sm shadow-sm transition-colors"
                       >
-                        <Play size={20} />
+                        <Play size={18} />
                         Watch Demo
                       </motion.a>
                     )}
+                    <motion.button
+                      type="button"
+                      onClick={copyCaseLink}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-white/10 [.light_&]:bg-slate-100 hover:bg-white/20 [.light_&]:hover:bg-slate-200 border border-white/20 [.light_&]:border-slate-300 rounded-xl font-semibold text-white [.light_&]:text-slate-800 text-sm shadow-sm transition-colors cursor-pointer"
+                    >
+                      {copiedLink ? <Check size={17} className="text-emerald-400" /> : <Share2 size={17} />}
+                      <span>{copiedLink ? 'Link Copied!' : 'Share Link'}</span>
+                    </motion.button>
                   </div>
                 </div>
               </motion.div>

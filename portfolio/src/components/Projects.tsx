@@ -1,12 +1,19 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
-import { ExternalLink, Github, Radio, Music, Sprout, Code, Image, Play, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ExternalLink, Github, Radio, Music, Sprout, Code, Image, Play, ChevronLeft, ChevronRight, Share2, Check } from 'lucide-react'
+
+const toProjectSlug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
 
 const Projects = () => {
   const [selectedProject, setSelectedProject] = useState<any>(null)
   const [activeTab, setActiveTab] = useState('overview')
   const [currentScreenshot, setCurrentScreenshot] = useState(0)
+  const [copiedProjectLink, setCopiedProjectLink] = useState(false)
   const projects = [
     {
       title: 'ImpactEcho — Cause Social & Verified Volunteering',
@@ -46,6 +53,43 @@ export const ReelActionBar = ({ reelId, initialLiked, echoesCount }: ReelProps) 
     // Broadcast via real-time gateway & update cache
     await echoService.repost(reelId);
   };
+
+  const openProjectModal = (project: any | null) => {
+    setSelectedProject(project)
+    setActiveTab('overview')
+    setCurrentScreenshot(0)
+    try {
+      const url = new URL(window.location.href)
+      if (project?.title) {
+        url.searchParams.set('project', toProjectSlug(project.title))
+      } else {
+        url.searchParams.delete('project')
+      }
+      window.history.replaceState({}, '', url.toString())
+    } catch {
+      // Ignore history errors
+    }
+  }
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const slug = params.get('project')
+      if (slug) {
+        const match = projects.find(
+          (p) => toProjectSlug(p.title) === slug || toProjectSlug(p.title).includes(slug)
+        )
+        if (match) {
+          setSelectedProject(match)
+          setTimeout(() => {
+            document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })
+          }, 250)
+        }
+      }
+    } catch {
+      // Ignore URL parse errors
+    }
+  }, [])
 
   return (
     <motion.div 
@@ -160,6 +204,43 @@ const FarmModel = ({ sensorData }) => {
     }
   });
 
+  const openProjectModal = (project: any | null) => {
+    setSelectedProject(project)
+    setActiveTab('overview')
+    setCurrentScreenshot(0)
+    try {
+      const url = new URL(window.location.href)
+      if (project?.title) {
+        url.searchParams.set('project', toProjectSlug(project.title))
+      } else {
+        url.searchParams.delete('project')
+      }
+      window.history.replaceState({}, '', url.toString())
+    } catch {
+      // Ignore history errors
+    }
+  }
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const slug = params.get('project')
+      if (slug) {
+        const match = projects.find(
+          (p) => toProjectSlug(p.title) === slug || toProjectSlug(p.title).includes(slug)
+        )
+        if (match) {
+          setSelectedProject(match)
+          setTimeout(() => {
+            document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })
+          }, 250)
+        }
+      }
+    } catch {
+      // Ignore URL parse errors
+    }
+  }, [])
+
   return (
     <group ref={meshRef}>
       {sensorData.map((sensor, index) => (
@@ -178,6 +259,43 @@ const FarmModel = ({ sensorData }) => {
 };`
     }
   ]
+
+  const openProjectModal = (project: any | null) => {
+    setSelectedProject(project)
+    setActiveTab('overview')
+    setCurrentScreenshot(0)
+    try {
+      const url = new URL(window.location.href)
+      if (project?.title) {
+        url.searchParams.set('project', toProjectSlug(project.title))
+      } else {
+        url.searchParams.delete('project')
+      }
+      window.history.replaceState({}, '', url.toString())
+    } catch {
+      // Ignore history errors
+    }
+  }
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const slug = params.get('project')
+      if (slug) {
+        const match = projects.find(
+          (p) => toProjectSlug(p.title) === slug || toProjectSlug(p.title).includes(slug)
+        )
+        if (match) {
+          setSelectedProject(match)
+          setTimeout(() => {
+            document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })
+          }, 250)
+        }
+      }
+    } catch {
+      // Ignore URL parse errors
+    }
+  }, [])
 
   return (
     <section id="projects" className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden scroll-mt-24">
@@ -207,7 +325,7 @@ const FarmModel = ({ sensorData }) => {
               transition={{ duration: 0.36, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
               whileHover={{ y: -6, scale: 1.015 }}
               className="surface-card overflow-hidden hover:border-primary/50 dark:hover:border-primary/50 light:hover:border-slate-400/70 transition-all group h-full flex flex-col hover:shadow-2xl cursor-pointer border border-white/10 rounded-2xl bg-[#070914]/90 backdrop-blur-sm"
-              onClick={() => setSelectedProject(project)}
+              onClick={() => openProjectModal(project)}
             >
               <div className="relative h-52 overflow-hidden bg-gradient-to-br from-primary/20 to-accent/20">
                 <img
@@ -335,7 +453,7 @@ const FarmModel = ({ sensorData }) => {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation()
-                      setSelectedProject(project)
+                      openProjectModal(project)
                     }}
                     className="flex items-center gap-1.5 px-3 py-2.5 bg-white/5 [.light_&]:bg-sky-50 hover:bg-white/15 [.light_&]:hover:bg-sky-100 text-slate-300 [.light_&]:text-sky-800 hover:text-white [.light_&]:hover:text-sky-950 rounded-lg transition-all text-xs font-medium border border-white/10 [.light_&]:border-sky-200"
                     title="View case study details"
@@ -374,17 +492,17 @@ const FarmModel = ({ sensorData }) => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-2.5 sm:p-4"
-              onClick={() => setSelectedProject(null)}
+              onClick={() => openProjectModal(null)}
             >
               <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.9, opacity: 0 }}
-                className="bg-ink/95 backdrop-blur-xl border border-white/10 rounded-2xl max-w-5xl w-full max-h-[92vh] overflow-hidden"
+                className="flex flex-col bg-ink/95 backdrop-blur-xl border border-white/10 rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Modal Header */}
-                <div className="flex items-center justify-between p-4 sm:p-6 border-b border-white/10">
+                <div className="shrink-0 flex items-center justify-between p-4 sm:p-6 border-b border-white/10">
                   <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 pr-2">
                     <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center text-ink [.light_&]:text-white shrink-0">
                       {selectedProject.icon}
@@ -398,7 +516,7 @@ const FarmModel = ({ sensorData }) => {
                     </div>
                   </div>
                   <button
-                    onClick={() => setSelectedProject(null)}
+                    onClick={() => openProjectModal(null)}
                     className="w-8 h-8 sm:w-10 sm:h-10 bg-white/10 [.light_&]:bg-slate-100 hover:bg-white/20 [.light_&]:hover:bg-slate-200 rounded-lg flex items-center justify-center text-white [.light_&]:text-slate-800 transition-colors text-lg sm:text-xl shrink-0 cursor-pointer"
                   >
                     ×
@@ -406,7 +524,7 @@ const FarmModel = ({ sensorData }) => {
                 </div>
 
                 {/* Modal Tabs */}
-                <div className="flex border-b border-white/10">
+                <div className="shrink-0 flex border-b border-white/10">
                   {['overview', 'screenshots', 'code'].map((tab) => (
                     <button
                       key={tab}
@@ -423,7 +541,7 @@ const FarmModel = ({ sensorData }) => {
                 </div>
 
                 {/* Modal Content */}
-                <div data-lenis-prevent className="p-4 sm:p-6 max-h-[65vh] overflow-y-auto no-scrollbar">
+                <div data-lenis-prevent className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto no-scrollbar">
                   {activeTab === 'overview' && (
                     <div className="space-y-6">
                       <p className="text-slate-300 leading-relaxed">{selectedProject.description}</p>
@@ -534,7 +652,7 @@ const FarmModel = ({ sensorData }) => {
                 </div>
 
                 {/* Modal Footer */}
-                <div className="flex items-center justify-between p-6 border-t border-white/10">
+                <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 border-t border-white/10">
                   <div className="flex gap-3">
                     <motion.a
                       href={selectedProject.github}
@@ -560,12 +678,28 @@ const FarmModel = ({ sensorData }) => {
                     )}
                   </div>
                   
-                  <button
-                    onClick={() => setSelectedProject(null)}
-                    className="px-4 py-2 bg-white/10 [.light_&]:bg-slate-100 hover:bg-white/20 [.light_&]:hover:bg-slate-200 rounded-lg text-white [.light_&]:text-slate-800 transition-colors"
-                  >
-                    Close
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const url = new URL(window.location.href)
+                        url.searchParams.set('project', toProjectSlug(selectedProject.title))
+                        navigator.clipboard?.writeText(url.toString())
+                        setCopiedProjectLink(true)
+                        setTimeout(() => setCopiedProjectLink(false), 1800)
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/10 [.light_&]:bg-slate-100 hover:bg-white/20 [.light_&]:hover:bg-slate-200 rounded-lg text-white [.light_&]:text-slate-800 transition-colors text-sm cursor-pointer"
+                    >
+                      {copiedProjectLink ? <Check size={15} className="text-emerald-400" /> : <Share2 size={15} />}
+                      <span>{copiedProjectLink ? 'Copied!' : 'Copy Link'}</span>
+                    </button>
+                    <button
+                      onClick={() => openProjectModal(null)}
+                      className="px-4 py-2 bg-white/10 [.light_&]:bg-slate-100 hover:bg-white/20 [.light_&]:hover:bg-slate-200 rounded-lg text-white [.light_&]:text-slate-800 transition-colors cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
                 </div>
               </motion.div>
             </motion.div>
