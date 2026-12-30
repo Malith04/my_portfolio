@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050b18" />
+      <stop offset="100%" stop-color="#0b1a2e" />
+    </linearGradient>
+    <radialGradient id="aura" cx="72%" cy="24%" r="65%">
+      <stop offset="0%" stop-color="#00F5D4" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#050b18" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="brand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F5D4" />
+      <stop offset="50%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F5D4" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#C084FC" stop-opacity="0.9" />
+    </linearGradient>
+    <filter id="dotGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Squircle Base -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#aura)" />
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="none" stroke="url(#ring)" stroke-width="2.5" />
+
+  <!-- Crisp Geometric "M" Monogram -->
+  <path
+    d="M15 45V19h7.5l9.5 14.5L41.5 19H49v26h-7V31.2l-9.2 13.3h-1.6L22 31.2V45h-7z"
+    fill="url(#brand)"
+  />
+
+  <!-- Glowing Cyber Beacon Dot (matching Navbar & LoadingScreen) -->
+  <circle cx="49" cy="15" r="4.2" fill="#00FF87" filter="url(#dotGlow)" />
+  <circle cx="49" cy="15" r="2.2" fill="#ffffff" />
+</svg>
