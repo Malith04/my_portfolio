@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
+import SplitText from './SplitText'
 import { ExternalLink, Github, Radio, Music, Sprout, Code, Image, Play, ChevronLeft, ChevronRight, Share2, Check } from 'lucide-react'
 
 const toProjectSlug = (title: string) =>
@@ -308,7 +309,8 @@ const FarmModel = ({ sensorData }) => {
             </span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tight text-white leading-tight">
-            Featured <span className="text-gradient">Projects &amp; Architectures</span>
+            <SplitText tag="span" text="Featured" className="mr-[0.28em]" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
+            <SplitText tag="span" text="Projects & Architectures" charClassName="text-gradient" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
           </h2>
           <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto font-display leading-relaxed">
             Full-stack production applications, real-time IoT architectures, and interactive design systems built with cutting-edge engineering and modern UI/UX workflows.
@@ -324,7 +326,7 @@ const FarmModel = ({ sensorData }) => {
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.36, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
               whileHover={{ y: -6, scale: 1.015 }}
-              className="surface-card overflow-hidden hover:border-primary/50 dark:hover:border-primary/50 light:hover:border-slate-400/70 transition-all group h-full flex flex-col hover:shadow-2xl cursor-pointer border border-white/10 rounded-2xl bg-[#070914]/90 backdrop-blur-sm"
+              className="surface-card overflow-hidden hover:border-primary/50 dark:hover:border-primary/50 light:hover:border-slate-400/70 transition-all group h-full flex flex-col hover:shadow-2xl cursor-pointer border border-white/10 rounded-2xl bg-[#070914]/95"
               onClick={() => openProjectModal(project)}
             >
               <div className="relative h-52 overflow-hidden bg-gradient-to-br from-primary/20 to-accent/20">
@@ -368,13 +370,13 @@ const FarmModel = ({ sensorData }) => {
                   </span>
                 </div>
 
-                <div className="absolute top-4 right-4 w-11 h-11 bg-black/60 [.light_&]:bg-slate-900/85 backdrop-blur-md rounded-full flex items-center justify-center text-white [.light_&]:text-cyan-300 border border-white/10 [.light_&]:border-cyan-400/40 shadow-lg">
+                <div className="absolute top-4 right-4 w-11 h-11 bg-black/75 [.light_&]:bg-slate-900/90 rounded-full flex items-center justify-center text-white [.light_&]:text-cyan-300 border border-white/10 [.light_&]:border-cyan-400/40 shadow-lg">
                   {project.icon}
                 </div>
 
                 {/* View Details Hint */}
                 <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 bg-black/75 backdrop-blur-md rounded-lg text-white text-xs border border-white/15">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 bg-black/80 rounded-lg text-white text-xs border border-white/15">
                     <Image size={14} className="text-primary" />
                     <span>View Case Study</span>
                   </div>

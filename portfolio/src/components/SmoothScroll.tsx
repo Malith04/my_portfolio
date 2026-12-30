@@ -3,6 +3,7 @@ import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { navigateWithFade } from './SectionTransition'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -16,26 +17,27 @@ export const SmoothScroll: React.FC = () => {
     // Disable native CSS smooth scroll to prevent conflicting with Lenis
     document.documentElement.style.scrollBehavior = 'auto'
 
+    // Respect reduced motion preference — fall back to crisp native scrolling
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+
     const lenis = new Lenis({
-      duration: 0.72,
+      duration: 0.52,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1.15,
-      touchMultiplier: 1.7,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.5,
       infinite: false,
       syncTouch: false,
       allowNestedScroll: true,
       prevent: (node) => {
         if (!node || !(node instanceof HTMLElement)) return false
-        // Allow native smooth scrolling on modals, drawers, chat popups, or any nested scrollable container
         return (
           node.hasAttribute('data-lenis-prevent') ||
-          node.classList.contains('no-scrollbar') ||
-          node.classList.contains('overflow-y-auto') ||
-          node.classList.contains('overflow-y-scroll') ||
-          Boolean(node.closest?.('[data-lenis-prevent], .no-scrollbar, .overflow-y-auto, .overflow-y-scroll, [role="dialog"], .modal'))
+          Boolean(node.closest?.('[data-lenis-prevent], [role="dialog"]'))
         )
       }
     })
@@ -43,9 +45,16 @@ export const SmoothScroll: React.FC = () => {
     // Expose lenis instance globally for anchor navigation & interactive triggers
     ;(window as any).lenis = lenis
 
-    // Keep GSAP ScrollTrigger synchronized with Lenis so scroll-linked animations never hitch
-    lenis.on('scroll', ScrollTrigger.update)
-    gsap.ticker.lagSmoothing(0)
+    // Throttle ScrollTrigger updates to animation frames so scroll never janks on laptops
+    let stPending = false
+    lenis.on('scroll', () => {
+      if (stPending) return
+      stPending = true
+      requestAnimationFrame(() => {
+        ScrollTrigger.update()
+        stPending = false
+      })
+    })
 
     let rafId: number
     function raf(time: number) {
@@ -65,14 +74,9 @@ export const SmoothScroll: React.FC = () => {
       if (!href || !href.startsWith('#') || href === '#') return
 
       const targetElement = document.querySelector(href)
-      if (targetElement) {
+      if (targetElement && targetElement.id) {
         e.preventDefault()
-        lenis.scrollTo(targetElement as HTMLElement, {
-          offset: -88,
-          duration: 0.85,
-          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
-        })
-        window.history.pushState(null, '', href)
+        navigateWithFade(targetElement.id, undefined, -88)
       }
     }
 

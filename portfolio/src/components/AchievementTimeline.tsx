@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react'
+import SplitText from './SplitText'
 import {
   motion,
   useScroll,
@@ -213,7 +214,7 @@ const StaircaseStep: React.FC<StaircaseStepProps> = ({
         <div
           className={`relative rounded-2xl p-4 sm:p-6 backdrop-blur-md transition-colors duration-300 border ${
             isActive
-              ? 'bg-[#070b18]/92 [.light_&]:bg-gradient-to-br [.light_&]:from-white/90 [.light_&]:to-sky-50/90 border-[#00F5D4]/75 [.light_&]:border-teal-500/80 shadow-[0_0_38px_rgba(0,245,212,0.22),0_20px_50px_rgba(0,0,0,0.65)] [.light_&]:shadow-[0_20px_45px_rgba(2,132,199,0.22)]'
+              ? 'bg-[#070b18]/95 [.light_&]:bg-gradient-to-br [.light_&]:from-white/90 [.light_&]:to-sky-50/90 border-[#00F5D4]/75 [.light_&]:border-teal-500/80 shadow-[0_0_38px_rgba(0,245,212,0.22),0_20px_50px_rgba(0,0,0,0.65)] [.light_&]:shadow-[0_20px_45px_rgba(2,132,199,0.22)]'
               : 'bg-[#070b18]/80 [.light_&]:bg-white/80 border-white/15 [.light_&]:border-sky-200/80 shadow-xl'
           }`}
         >
@@ -436,7 +437,8 @@ const AchievementTimeline: React.FC = () => {
         <AnimatedSectionHeader className="text-center mb-12 sm:mb-16">
           <p className="section-kicker mb-3">Authentic Milestones &amp; Journey</p>
           <h2 className="section-title text-white">
-            Achievement <span className="text-gradient">Timeline</span>
+            <SplitText tag="span" text="Achievement" className="mr-[0.28em]" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
+            <SplitText tag="span" text="Timeline" charClassName="text-gradient" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
           </h2>
           <p className="text-slate-300 mt-4 max-w-2xl mx-auto font-display text-sm sm:text-base leading-relaxed">
             Key professional, academic, leadership, and athletic milestones verified from my engineering journey.

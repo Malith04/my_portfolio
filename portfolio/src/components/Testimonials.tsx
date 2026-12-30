@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
+import SplitText from './SplitText'
 import {
   MessageSquare,
   Plus,
@@ -105,7 +106,8 @@ const Testimonials = () => {
             </span>
           </div>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-semibold tracking-tight text-white leading-tight">
-            Teammate &amp; Peer <span className="text-gradient">Endorsements</span>
+            <SplitText tag="span" text="Teammate & Peer" className="mr-[0.28em]" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
+            <SplitText tag="span" text="Endorsements" charClassName="text-gradient" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
           </h2>
           <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto font-display leading-relaxed">
             A dedicated space for teammates, mentors, friends, and collaborators to share real feedback.

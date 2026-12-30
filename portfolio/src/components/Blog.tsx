@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
+import SplitText from './SplitText'
 import { Calendar, Clock, ArrowRight, Search } from 'lucide-react'
 
 const Blog = () => {
@@ -405,7 +406,8 @@ Happy coding! 🚀
             </span>
           </div>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-semibold tracking-tight text-white leading-tight">
-            Articles &amp; <span className="text-gradient">Technical Writing</span>
+            <SplitText tag="span" text="Articles &" className="mr-[0.28em]" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
+            <SplitText tag="span" text="Technical Writing" charClassName="text-gradient" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
           </h2>
           <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto font-display leading-relaxed">
             Documenting architectural decisions, engineering workflows, and practical lessons learned building real-world web systems.

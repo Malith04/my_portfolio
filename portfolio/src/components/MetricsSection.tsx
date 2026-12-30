@@ -49,6 +49,7 @@ const AnimatedCounter: React.FC<{
 export const MetricsSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null)
   const [isCounting, setIsCounting] = useState(false)
+  const [mobileCounting, setMobileCounting] = useState(false)
 
 
 
@@ -203,7 +204,7 @@ export const MetricsSection: React.FC = () => {
             className="relative w-[350px] xl:w-[380px] h-[380px] xl:h-[400px] shrink-0 flex flex-col items-center justify-between p-6 sm:p-7 overflow-hidden rounded-[24px] z-30 shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
           >
             {/* Layer 1: Website Container Styling (Visible initially at start on website background) */}
-            <div className="absolute inset-0 bg-[#090C16]/94 [.light_&]:bg-gradient-to-br [.light_&]:from-white/90 [.light_&]:to-sky-100/85 border border-white/10 [.light_&]:border-sky-300/70 backdrop-blur-md rounded-[inherit]" />
+            <div className="absolute inset-0 bg-[#090C16]/95 [.light_&]:bg-gradient-to-br [.light_&]:from-white/95 [.light_&]:to-sky-100/90 border border-white/10 [.light_&]:border-sky-300/70 rounded-[inherit]" />
             <div className="absolute top-0 right-0 w-56 h-56 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 
             {/* Layer 2: Deep Black Card Overlay (Fades in when animation begins) */}
@@ -217,7 +218,7 @@ export const MetricsSection: React.FC = () => {
             {/* CENTERED HEADLINE & KICKER BLOCK: Positioned in the center of the container */}
             <div className="relative z-10 w-full flex flex-col items-center justify-center text-center space-y-3.5 my-auto">
               {/* Kicker badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 [.light_&]:bg-teal-50 border border-white/10 [.light_&]:border-teal-200 backdrop-blur-md mx-auto">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 [.light_&]:bg-teal-50 border border-white/10 [.light_&]:border-teal-200 mx-auto">
                 <span className="w-2 h-2 rounded-full bg-primary [.light_&]:bg-teal-500 animate-pulse shadow-[0_0_8px_#00F5D4]" />
                 <span className="text-[10px] xl:text-[11px] font-display font-semibold uppercase tracking-[0.22em] text-primary [.light_&]:text-teal-700">
                   • • • IMPACT &amp; ENGINEERING METRICS
@@ -291,14 +292,30 @@ export const MetricsSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile & Tablet Responsive Layout (< lg screens) */}
-      <div className="lg:hidden py-16 px-4 sm:px-8 relative z-10 space-y-10 max-w-2xl mx-auto">
+      {/* Mobile & Tablet Responsive Layout (< lg screens) — Animated Corner Convergence */}
+      <div className="lg:hidden py-16 px-4 sm:px-8 relative z-10 space-y-6 max-w-2xl mx-auto overflow-x-clip">
         {/* Mobile Header Card */}
-        <div className="relative w-full rounded-3xl p-6 sm:p-10 bg-[#090C16]/95 [.light_&]:bg-white/95 border border-white/10 [.light_&]:border-slate-300/80 shadow-2xl space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 [.light_&]:bg-teal-50 border border-white/10 [.light_&]:border-teal-200">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92, y: 24 }}
+          whileInView={{ opacity: 1, scale: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          onViewportEnter={() => setMobileCounting(true)}
+          className="relative w-full overflow-hidden rounded-3xl p-6 sm:p-10 bg-[#090C16] [.light_&]:bg-white border border-white/10 [.light_&]:border-sky-200/80 shadow-2xl space-y-5 text-center"
+        >
+          {/* Subtle top cyber gradient conduit */}
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-primary via-cyber-sky to-accent origin-left"
+          />
+
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 [.light_&]:bg-teal-50 border border-white/10 [.light_&]:border-teal-200 mx-auto">
             <span className="w-2 h-2 rounded-full bg-primary [.light_&]:bg-teal-500 animate-pulse" />
-            <span className="text-[10px] font-display font-semibold uppercase tracking-[0.22em] text-primary [.light_&]:text-teal-700">
-              • • • IMPACT &amp; ENGINEERING METRICS
+            <span className="text-[10px] font-display font-semibold uppercase tracking-[0.2em] text-primary [.light_&]:text-teal-700">
+              IMPACT &amp; ENGINEERING METRICS
             </span>
           </div>
 
@@ -306,50 +323,87 @@ export const MetricsSection: React.FC = () => {
             <div className="text-2xl sm:text-4xl font-display font-semibold tracking-tight text-white [.light_&]:text-slate-900 leading-snug">
               Engineering that
             </div>
-            <div className="text-2xl sm:text-4xl font-display font-semibold tracking-tight text-gradient leading-[1.32] pb-1 px-1">
+            <div className="text-2xl sm:text-4xl font-display font-semibold tracking-tight text-gradient leading-[1.3] pb-1 px-1">
               drives real impact.
             </div>
           </div>
 
-          <p className="text-xs sm:text-sm text-slate-300 [.light_&]:text-slate-600 font-display leading-relaxed text-center max-w-lg mx-auto">
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.55, delay: 0.2 }}
+            className="text-xs sm:text-sm text-slate-300 [.light_&]:text-slate-600 font-display leading-relaxed text-center max-w-md mx-auto"
+          >
             Every project is approached with disciplined engineering, clean execution, and a strong focus on usability.
-          </p>
-        </div>
+          </motion.p>
+        </motion.div>
 
-        {/* Mobile Typographic Stats with Count-Up */}
-        <div className="grid grid-cols-2 gap-5 sm:gap-8 pt-2">
-          <div className="space-y-1.5">
+        {/* Mobile 4-Corner Convergence Stats Grid with Viewport Count-Up */}
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-5">
+          {/* Top-Left */}
+          <motion.div
+            initial={{ opacity: 0, x: -28, y: -16 }}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-2xl p-4 sm:p-5 bg-[#090C16]/95 [.light_&]:bg-white/95 border border-white/10 [.light_&]:border-sky-200/80 shadow-lg space-y-1.5"
+          >
             <div className="text-3xl sm:text-5xl font-display font-bold bg-gradient-to-r from-primary to-accent [.light_&]:from-teal-700 [.light_&]:to-emerald-600 bg-clip-text text-transparent">
-              <AnimatedCounter value={15} suffix="+" duration={1.2} trigger={true} />
+              <AnimatedCounter value={15} suffix="+" duration={1.2} trigger={mobileCounting} />
             </div>
-            <div className="text-[10px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
+            <div className="text-[10px] font-display font-semibold uppercase tracking-[0.14em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
               SHIPPED FULL-STACK SYSTEMS
             </div>
-          </div>
-          <div className="space-y-1.5">
+          </motion.div>
+
+          {/* Top-Right */}
+          <motion.div
+            initial={{ opacity: 0, x: 28, y: -16 }}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-2xl p-4 sm:p-5 bg-[#090C16]/95 [.light_&]:bg-white/95 border border-white/10 [.light_&]:border-sky-200/80 shadow-lg space-y-1.5"
+          >
             <div className="text-3xl sm:text-5xl font-display font-bold bg-gradient-to-r from-cyber-sky to-primary [.light_&]:from-sky-600 [.light_&]:to-teal-600 bg-clip-text text-transparent">
-              <AnimatedCounter value={100} suffix="%" duration={1.5} trigger={true} />
+              <AnimatedCounter value={100} suffix="%" duration={1.4} trigger={mobileCounting} />
             </div>
-            <div className="text-[10px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
+            <div className="text-[10px] font-display font-semibold uppercase tracking-[0.14em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
               TYPE-SAFE 60FPS FLUIDITY
             </div>
-          </div>
-          <div className="space-y-1.5">
+          </motion.div>
+
+          {/* Bottom-Left */}
+          <motion.div
+            initial={{ opacity: 0, x: -28, y: 16 }}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-2xl p-4 sm:p-5 bg-[#090C16]/95 [.light_&]:bg-white/95 border border-white/10 [.light_&]:border-sky-200/80 shadow-lg space-y-1.5"
+          >
             <div className="text-3xl sm:text-5xl font-display font-bold bg-gradient-to-r from-secondary via-cyber-sky to-primary [.light_&]:from-violet-700 [.light_&]:via-sky-600 [.light_&]:to-teal-600 bg-clip-text text-transparent">
-              <AnimatedCounter value={11} suffix=" Yrs" duration={1.1} trigger={true} />
+              <AnimatedCounter value={11} suffix=" Yrs" duration={1.1} trigger={mobileCounting} />
             </div>
-            <div className="text-[10px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
+            <div className="text-[10px] font-display font-semibold uppercase tracking-[0.14em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
               ACADEMIC FOUNDATION
             </div>
-          </div>
-          <div className="space-y-1.5">
+          </motion.div>
+
+          {/* Bottom-Right */}
+          <motion.div
+            initial={{ opacity: 0, x: 28, y: 16 }}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-2xl p-4 sm:p-5 bg-[#090C16]/95 [.light_&]:bg-white/95 border border-white/10 [.light_&]:border-sky-200/80 shadow-lg space-y-1.5"
+          >
             <div className="text-3xl sm:text-5xl font-display font-bold text-white [.light_&]:text-slate-900">
               Innovior
             </div>
-            <div className="text-[10px] font-display font-semibold uppercase tracking-[0.18em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
+            <div className="text-[10px] font-display font-semibold uppercase tracking-[0.14em] text-slate-400 [.light_&]:text-slate-600 leading-relaxed">
               FULL STACK INTERN (MAY–NOV 2026)
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

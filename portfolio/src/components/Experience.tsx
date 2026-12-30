@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform, MotionValue } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
+import SplitText from './SplitText'
 import { Calendar, MapPin, Award, Briefcase, GraduationCap, Terminal } from 'lucide-react'
 
 interface ExperienceTheme {
@@ -56,7 +57,7 @@ const StickyExperienceCard = ({ item, index, total, progress }: StickyCardProps)
       >
         {/* Main Futuristic Cyber HUD Frame */}
         <div
-          className={`relative overflow-hidden rounded-2xl sm:rounded-3xl border ${theme.border} bg-[#060a16]/95 [.light_&]:bg-gradient-to-br [.light_&]:from-white/95 [.light_&]:via-sky-50/95 [.light_&]:to-indigo-50/95 backdrop-blur-xl transition-all duration-300 shadow-[0_24px_60px_rgba(0,0,0,0.88)] [.light_&]:shadow-[0_18px_42px_rgba(2,132,199,0.16)] ${theme.glow}`}
+          className={`relative overflow-hidden rounded-2xl sm:rounded-3xl border ${theme.border} bg-[#060a16] [.light_&]:bg-gradient-to-br [.light_&]:from-white [.light_&]:via-sky-50 [.light_&]:to-indigo-50 transition-colors duration-300 shadow-[0_18px_40px_rgba(0,0,0,0.65)] [.light_&]:shadow-[0_14px_32px_rgba(2,132,199,0.14)] ${theme.glow}`}
         >
           {/* Top Laser Conduit Line */}
           <div className={`h-[2.5px] w-full bg-gradient-to-r ${theme.conduit}`} />
@@ -289,7 +290,8 @@ const Experience = () => {
         <AnimatedSectionHeader className="text-center mb-16 space-y-3">
           <p className="section-kicker">// Professional &amp; Academic Journey</p>
           <h2 className="section-title text-white">
-            Experience &amp; <span className="text-gradient">Education</span>
+            <SplitText tag="span" text="Experience &" className="mr-[0.28em]" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
+            <SplitText tag="span" text="Education" charClassName="text-gradient" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
           </h2>
           <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto font-display">
             From foundation years at Dharmaraja College, Kandy to engineering production web applications at Innovior and advanced degree studies at NIBM.

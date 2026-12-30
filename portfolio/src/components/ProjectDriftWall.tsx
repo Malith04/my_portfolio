@@ -2,6 +2,7 @@ import React from 'react'
 import { motion } from 'framer-motion'
 import { Layers, ArrowRight } from 'lucide-react'
 import DriftWall, { DriftWallItem } from './DriftWall'
+import SplitText from './SplitText'
 
 const driftProjectItems: DriftWallItem[] = [
   { image: '/images/impactecho-app.png', title: 'ImpactEcho — Cause Network Platform', href: '#projects' },
@@ -32,7 +33,8 @@ const ProjectDriftWall: React.FC = () => {
 
           {/* Section Headline */}
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tight text-white [.light_&]:text-slate-900 leading-tight">
-            Featured <span className="text-gradient">Projects &amp; Architectures</span>
+            <SplitText tag="span" text="Featured" className="mr-[0.28em]" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
+            <SplitText tag="span" text="Projects & Architectures" charClassName="text-gradient" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
           </h2>
 
           <p className="mt-3 text-slate-300 [.light_&]:text-slate-600 text-sm sm:text-base max-w-2xl font-display leading-relaxed">

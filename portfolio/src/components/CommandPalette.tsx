@@ -46,16 +46,12 @@ const CommandPalette = ({ theme, onToggleTheme }: CommandPaletteProps) => {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const scrollTo = (id: string) => {
-    const el = document.getElementById(id)
-    if (el) {
-      const lenis = (window as any).lenis
-      if (lenis) {
-        lenis.scrollTo(el, { offset: -88, duration: 0.9 })
-      } else {
-        window.scrollTo({ top: el.offsetTop - 88, behavior: 'smooth' })
-      }
-    }
     setIsOpen(false)
+    window.dispatchEvent(
+      new CustomEvent('section-transition-navigate', {
+        detail: { targetId: id, offset: -88 }
+      })
+    )
   }
 
   const commands: CommandItem[] = useMemo(
@@ -165,7 +161,7 @@ const CommandPalette = ({ theme, onToggleTheme }: CommandPaletteProps) => {
         subtitle: 'Live repos, commits, streaks & languages',
         keywords: 'github stats commits activity',
         icon: <Github size={16} />,
-        action: () => scrollTo('github-stats')
+        action: () => scrollTo('github')
       },
       {
         id: 'nav-projects',

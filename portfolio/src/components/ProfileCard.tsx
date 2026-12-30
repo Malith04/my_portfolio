@@ -40,7 +40,7 @@ const adjust = (v: number, fMin: number, fMax: number, tMin: number, tMax: numbe
   round(tMin + ((tMax - tMin) * (v - fMin)) / (fMax - fMin));
 
 const ProfileCardComponent: React.FC<ProfileCardProps> = ({
-  avatarUrl = '/images/malith-cutout.png',
+  avatarUrl = '/images/hero-profile-card.jpg',
   iconUrl = '/images/react-pattern.svg?v=3',
   grainUrl,
   innerGradient,

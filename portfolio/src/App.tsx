@@ -27,6 +27,8 @@ import FooterCTA from './components/FooterCTA'
 import SmoothScroll from './components/SmoothScroll'
 import CommandPalette from './components/CommandPalette'
 import Testimonials from './components/Testimonials'
+import ScrollToTop from './components/ScrollToTop'
+import SectionTransition from './components/SectionTransition'
 import { analyticsService } from './services/analytics'
 
 function App() {
@@ -73,6 +75,7 @@ function App() {
                 depth={0.55}
                 glow={0.35}
                 noiseIntensity={1.1}
+                dpr={1}
                 mouseInteraction
                 clickRipple
                 intro
@@ -92,6 +95,7 @@ function App() {
                 sheen={0.5}
                 depth={0.5}
                 glow={0.3}
+                dpr={1}
                 mouseInteraction
                 clickRipple
                 intro
@@ -105,12 +109,14 @@ function App() {
         <MicroInteractions />
         <Navbar isLoading={isLoading} theme={theme} onToggleTheme={toggleTheme} />
         <ActionButton />
+        <ScrollToTop />
+        <SectionTransition />
         <CommandPalette theme={theme} onToggleTheme={toggleTheme} />
         <VisitorAnalytics />
         <CookieConsent isLoading={isLoading} />
 
         <main>
-          <Hero />
+          <Hero isLoading={isLoading} />
           <ProjectDriftWall />
           <PhilosophyStatement />
           <MetricsSection />

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
+import SplitText from './SplitText'
 import { Code, Zap, Shield, TrendingUp, CheckCircle, XCircle } from 'lucide-react'
 
 const TechStackComparison = () => {
@@ -190,7 +191,8 @@ const TechStackComparison = () => {
             </span>
           </div>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-semibold tracking-tight text-white leading-tight">
-            Comparing <span className="text-gradient">Frameworks &amp; Stacks</span>
+            <SplitText tag="span" text="Comparing" className="mr-[0.28em]" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
+            <SplitText tag="span" text="Frameworks & Stacks" charClassName="text-gradient" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
           </h2>
           <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto font-display leading-relaxed">
             Direct side-by-side evaluations: Why I chose React 19 over Angular, TypeScript over JavaScript, and Tailwind CSS over Bootstrap for high-performance production applications.

@@ -59,7 +59,7 @@
       0 14px 36px -8px rgba(2, 132, 199, 0.16),
       0 2px 8px rgba(15, 23, 42, 0.05),
       inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
-    backdrop-filter: blur(18px);
+    backdrop-filter: blur(8px);
   }
 
   /* High-Contrast Typography in Light Mode */
@@ -447,6 +447,12 @@
     background-clip: text !important;
     font-weight: 700 !important;
     filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.82));
+  }
+
+  /* Avoid per-character GPU drop-shadow layers inside SplitText */
+  html.light .split-char.text-gradient,
+  html.light .split-char.text-gradient-purple {
+    filter: none !important;
   }
 
   html.light .text-gradient-purple {

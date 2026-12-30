@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
+import SplitText from './SplitText'
 import { GraduationCap, Code, Trophy, Briefcase, Sparkles } from 'lucide-react'
 
 const About = () => {
@@ -36,7 +37,8 @@ const About = () => {
         <AnimatedSectionHeader className="text-center mb-16 space-y-3">
           <p className="section-kicker">// About Malith Rajamanthri</p>
           <h2 className="section-title text-white">
-            Engineering <span className="text-gradient">With Purpose</span>
+            <SplitText tag="span" text="Engineering" className="mr-[0.28em]" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
+            <SplitText tag="span" text="With Purpose" charClassName="text-gradient" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
           </h2>
         </AnimatedSectionHeader>
 

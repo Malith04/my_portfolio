@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import { Download, FileText, Eye, Share2, MapPin, Mail, Phone } from 'lucide-react'
 
@@ -368,232 +369,403 @@ const ResumeDownload = ({ variant = 'compact' }: ResumeDownloadProps) => {
         </div>
       )}
 
-      {/* Resume Preview Modal */}
-      {isPreviewOpen && (
+      {/* Resume Preview Modal — Futuristic Executive CV Viewer (Portaled above Navbar) */}
+      {isPreviewOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-2.5 sm:p-4"
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[999] flex items-center justify-center p-2.5 sm:p-5"
           onClick={() => setIsPreviewOpen(false)}
         >
           <motion.div
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.95, opacity: 0 }}
-            className="bg-white text-black rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-hidden shadow-2xl flex flex-col"
+            initial={{ scale: 0.94, opacity: 0, y: 18 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.94, opacity: 0, y: 18 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+            className="relative w-full max-w-4xl max-h-[92vh] rounded-3xl overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.85),0_0_45px_rgba(0,245,212,0.12)] border border-white/15 bg-[#060b18] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div className="p-4 sm:p-6 bg-gradient-to-r from-primary to-accent flex-shrink-0">
-              <div className="flex items-center justify-between text-black">
-                <h2 className="text-xl sm:text-2xl font-bold">Resume Preview</h2>
-                <button
-                  onClick={() => setIsPreviewOpen(false)}
-                  className="p-1 rounded-lg text-black hover:opacity-70 transition-opacity text-xl font-bold"
-                >
-                  ✕
-                </button>
+            {/* Top Laser Gradient Conduit */}
+            <div className="h-[2.5px] w-full bg-gradient-to-r from-[#00F5D4] via-[#38BDF8] to-[#00FF87] shrink-0" />
+
+            {/* Futuristic Modal Chrome Header */}
+            <div className="px-5 sm:px-7 py-3.5 bg-[#060b18] border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-[#00F5D4]/15 border border-[#00F5D4]/35 flex items-center justify-center text-[#00F5D4] shrink-0">
+                  <FileText size={16} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-sm sm:text-base font-display font-semibold text-white text-white-keep truncate">
+                      Curriculum Vitae
+                    </h2>
+                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-mono text-emerald-300">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      ATS READY
+                    </span>
+                  </div>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400">
+                    MALITH RAJAMANTHRI // UPDATED 2026
+                  </p>
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setIsPreviewOpen(false)}
+                aria-label="Close resume preview"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0 text-sm"
+              >
+                ✕
+              </button>
             </div>
 
-            {/* Resume Content */}
-            <div data-lenis-prevent className="p-4 sm:p-8 overflow-y-auto max-h-[68vh] space-y-5 sm:space-y-6 no-scrollbar">
-              {/* Personal Info */}
-              <div className="text-center border-b pb-5 sm:pb-6">
-                <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">{resumeData.personalInfo.name}</h1>
-                <p className="text-sm sm:text-xl text-gray-600 mb-3 sm:mb-4">{resumeData.personalInfo.title}</p>
-                <div className="flex flex-wrap justify-center gap-3 sm:gap-4 text-xs sm:text-sm text-gray-600">
-                  <div className="flex items-center gap-1">
-                    <MapPin size={14} />
-                    <span>{resumeData.personalInfo.location}</span>
+            {/* Scrollable Executive CV Sheet */}
+            <div
+              data-lenis-prevent
+              className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 bg-slate-900/95 no-scrollbar"
+            >
+              <div className="bg-white text-slate-900 rounded-2xl overflow-hidden shadow-xl border border-slate-200/80">
+                {/* Executive Dark Identity Banner */}
+                <div className="relative p-6 sm:p-8 bg-gradient-to-br from-slate-950 via-[#0a1224] to-slate-900 text-white overflow-hidden">
+                  <div
+                    className="absolute -top-20 -right-20 w-64 h-64 rounded-full pointer-events-none"
+                    style={{
+                      background: 'radial-gradient(circle, rgba(0,245,212,0.18) 0%, transparent 70%)'
+                    }}
+                  />
+                  <div
+                    className="absolute -bottom-24 -left-16 w-56 h-56 rounded-full pointer-events-none"
+                    style={{
+                      background: 'radial-gradient(circle, rgba(56,189,248,0.14) 0%, transparent 70%)'
+                    }}
+                  />
+
+                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                      <p className="text-[10px] font-mono uppercase tracking-[0.26em] text-[#00F5D4] mb-1.5">
+                        // Software Engineer Profile
+                      </p>
+                      <h1 className="text-2xl sm:text-4xl font-display font-bold tracking-tight text-white text-white-keep">
+                        {resumeData.personalInfo.name}
+                      </h1>
+                      <p className="text-sm sm:text-base text-slate-300 font-display mt-1">
+                        {resumeData.personalInfo.title}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 text-[11px] font-mono text-slate-200">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15">
+                        <MapPin size={12} className="text-[#00F5D4]" />
+                        {resumeData.personalInfo.location}
+                      </span>
+                      <a
+                        href={`tel:${resumeData.personalInfo.phone.replace(/\s+/g, '')}`}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 transition-colors"
+                      >
+                        <Phone size={12} className="text-[#00F5D4]" />
+                        {resumeData.personalInfo.phone}
+                      </a>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Phone size={14} />
-                    <span>{resumeData.personalInfo.phone}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Mail size={14} />
-                    <span>{resumeData.personalInfo.email}</span>
+
+                  {/* Clickable Contact Links Strip */}
+                  <div className="relative z-10 flex flex-wrap gap-2 mt-5 pt-4 border-t border-white/10 text-[11px] font-display">
+                    <a
+                      href={`mailto:${resumeData.personalInfo.email}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.07] hover:bg-[#00F5D4]/20 border border-white/10 hover:border-[#00F5D4]/40 text-slate-200 transition-colors"
+                    >
+                      <Mail size={12} className="text-[#00F5D4]" />
+                      {resumeData.personalInfo.email}
+                    </a>
+                    <a
+                      href={resumeData.personalInfo.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.07] hover:bg-[#38BDF8]/20 border border-white/10 hover:border-[#38BDF8]/40 text-slate-200 transition-colors"
+                    >
+                      <span>LinkedIn</span>
+                    </a>
+                    <a
+                      href={resumeData.personalInfo.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.07] hover:bg-[#00FF87]/20 border border-white/10 hover:border-[#00FF87]/40 text-slate-200 transition-colors"
+                    >
+                      <span>GitHub</span>
+                    </a>
+                    <a
+                      href={resumeData.personalInfo.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.07] hover:bg-white/20 border border-white/10 text-slate-200 transition-colors"
+                    >
+                      <span>Portfolio</span>
+                    </a>
                   </div>
                 </div>
-                <div className="flex flex-wrap justify-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600 mt-2">
-                  <span className="truncate max-w-[280px] sm:max-w-none">LinkedIn: {resumeData.personalInfo.linkedin}</span>
-                  <span className="truncate max-w-[280px] sm:max-w-none">GitHub: {resumeData.personalInfo.github}</span>
-                  <span className="truncate max-w-[280px] sm:max-w-none">Portfolio: {resumeData.personalInfo.website}</span>
-                </div>
-              </div>
 
-              {/* Professional Summary */}
-              <div>
-                <h3 className="text-lg font-bold mb-3 text-primary">Professional Summary</h3>
-                <p className="text-gray-700 leading-relaxed">{resumeData.summary}</p>
-              </div>
+                {/* Standard Executive Body */}
+                <div className="p-5 sm:p-8 space-y-7 bg-white text-slate-800">
+                  {/* 01 Professional Summary */}
+                  <section>
+                    <div className="flex items-center gap-2.5 pb-2 mb-3 border-b border-slate-200">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                        01
+                      </span>
+                      <h3 className="text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-slate-900">
+                        Professional Summary
+                      </h3>
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed font-display">
+                      {resumeData.summary}
+                    </p>
+                  </section>
 
-              {/* Professional Experience */}
-              <div>
-                <h3 className="text-lg font-bold mb-3 text-primary">Professional Experience</h3>
-                <div className="space-y-4">
-                  {resumeData.experience.map((exp, index) => (
-                    <div key={index} className="border-l-2 border-primary pl-4">
-                      <div className="flex flex-wrap items-center justify-between gap-1">
-                        <h4 className="font-semibold text-base text-gray-900">{exp.title}</h4>
-                        <span className="text-xs text-gray-500 font-medium">{exp.period}</span>
+                  {/* 02 Professional Experience */}
+                  <section>
+                    <div className="flex items-center gap-2.5 pb-2 mb-4 border-b border-slate-200">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                        02
+                      </span>
+                      <h3 className="text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-slate-900">
+                        Professional Experience
+                      </h3>
+                    </div>
+                    <div className="space-y-5">
+                      {resumeData.experience.map((exp, index) => (
+                        <div key={index} className="relative pl-5 border-l-2 border-teal-500/50">
+                          <span className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-teal-600 ring-4 ring-teal-50" />
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h4 className="font-display font-bold text-sm sm:text-base text-slate-900">
+                              {exp.title}
+                            </h4>
+                            <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                              {exp.period}
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm font-display font-semibold text-teal-700 mt-0.5 mb-2">
+                            {exp.company}
+                          </p>
+                          <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                            {exp.responsibilities.map((resp, rIdx) => (
+                              <li key={rIdx} className="flex items-start gap-2 leading-relaxed">
+                                <span className="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0" />
+                                <span>{resp}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* 03 Core Competencies */}
+                  <section>
+                    <div className="flex items-center gap-2.5 pb-2 mb-3 border-b border-slate-200">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                        03
+                      </span>
+                      <h3 className="text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-slate-900">
+                        Core Competencies
+                      </h3>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                      {resumeData.competencies.map((competency, index) => (
+                        <div
+                          key={index}
+                          className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-teal-600 mt-1.5 shrink-0" />
+                          <span>{competency}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* 04 Technical Skills */}
+                  <section>
+                    <div className="flex items-center gap-2.5 pb-2 mb-3 border-b border-slate-200">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                        04
+                      </span>
+                      <h3 className="text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-slate-900">
+                        Technical Skills
+                      </h3>
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      {[
+                        { title: 'Programming', items: resumeData.skills.programming },
+                        { title: 'Frontend', items: resumeData.skills.frontend },
+                        { title: 'Backend & Cloud', items: resumeData.skills.backend },
+                        { title: 'Databases', items: resumeData.skills.databases },
+                        { title: 'Tools & Workflow', items: resumeData.skills.tools }
+                      ].map((group) => (
+                        <div
+                          key={group.title}
+                          className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80"
+                        >
+                          <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-2">
+                            {group.title}
+                          </h4>
+                          <div className="flex flex-wrap gap-1.5">
+                            {group.items.map((skill) => (
+                              <span
+                                key={skill}
+                                className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-xs font-medium text-slate-800"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* 05 Key Projects */}
+                  <section>
+                    <div className="flex items-center gap-2.5 pb-2 mb-3 border-b border-slate-200">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                        05
+                      </span>
+                      <h3 className="text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-slate-900">
+                        Key Projects
+                      </h3>
+                    </div>
+                    <div className="grid gap-3">
+                      {resumeData.projects.map((project, index) => (
+                        <div
+                          key={index}
+                          className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-teal-300 transition-colors"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <h4 className="font-display font-bold text-sm sm:text-base text-slate-900">
+                              {project.name}
+                            </h4>
+                            <span className="text-[10px] font-mono text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">
+                              {project.tech}
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            {project.description}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* 06 Education */}
+                  <section>
+                    <div className="flex items-center gap-2.5 pb-2 mb-4 border-b border-slate-200">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                        06
+                      </span>
+                      <h3 className="text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-slate-900">
+                        Education
+                      </h3>
+                    </div>
+                    <div className="space-y-4">
+                      {resumeData.education.map((edu, index) => (
+                        <div key={index} className="relative pl-5 border-l-2 border-sky-500/45">
+                          <span className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-sky-600 ring-4 ring-sky-50" />
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h4 className="font-display font-bold text-sm text-slate-900">
+                              {edu.degree}
+                            </h4>
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                              {edu.period}
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm text-slate-600">{edu.institution}</p>
+                          <p className="text-[11px] font-mono text-teal-700 mt-0.5">{edu.status}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* 07 Extra-Curricular & 08 References */}
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <section>
+                      <div className="flex items-center gap-2.5 pb-2 mb-3 border-b border-slate-200">
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                          07
+                        </span>
+                        <h3 className="text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-slate-900">
+                          Extra-Curricular
+                        </h3>
                       </div>
-                      <p className="text-sm font-semibold text-primary mb-2">{exp.company}</p>
-                      <ul className="list-disc list-inside space-y-1 text-sm text-gray-700">
-                        {exp.responsibilities.map((resp, rIdx) => (
-                          <li key={rIdx}>{resp}</li>
+                      <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
+                        {resumeData.activities.map((activity, index) => (
+                          <li key={index} className="flex items-start gap-2 leading-relaxed">
+                            <span className="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0" />
+                            <span>{activity}</span>
+                          </li>
                         ))}
                       </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                    </section>
 
-              {/* Core Competencies */}
-              <div>
-                <h3 className="text-lg font-bold mb-3 text-primary">Core Competencies</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {resumeData.competencies.map((competency, index) => (
-                    <div key={index} className="flex items-start gap-2">
-                      <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
-                      <span className="text-gray-700">{competency}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Technical Skills */}
-              <div>
-                <h3 className="text-lg font-bold mb-3 text-primary">Technical Skills</h3>
-                <div className="space-y-3">
-                  <div>
-                    <h4 className="font-semibold mb-2">Programming</h4>
-                    <div className="flex flex-wrap gap-1">
-                      {resumeData.skills.programming.map((skill) => (
-                        <span key={skill} className="px-2 py-1 bg-gray-100 rounded text-sm">
-                          {skill}
+                    <section>
+                      <div className="flex items-center gap-2.5 pb-2 mb-3 border-b border-slate-200">
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                          08
                         </span>
-                      ))}
-                    </div>
+                        <h3 className="text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-slate-900">
+                          Reference
+                        </h3>
+                      </div>
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <h4 className="font-display font-bold text-sm text-slate-900">
+                          {resumeData.reference.name}
+                        </h4>
+                        <p className="text-xs text-slate-600 mt-0.5">{resumeData.reference.role}</p>
+                        <p className="text-xs font-mono text-teal-700 mt-1.5">
+                          {resumeData.reference.phone}
+                        </p>
+                      </div>
+                    </section>
                   </div>
-                  <div>
-                    <h4 className="font-semibold mb-2">Frontend</h4>
-                    <div className="flex flex-wrap gap-1">
-                      {resumeData.skills.frontend.map((skill) => (
-                        <span key={skill} className="px-2 py-1 bg-gray-100 rounded text-sm">
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-2">Backend & Cloud</h4>
-                    <div className="flex flex-wrap gap-1">
-                      {resumeData.skills.backend.map((skill) => (
-                        <span key={skill} className="px-2 py-1 bg-gray-100 rounded text-sm">
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-2">Databases</h4>
-                    <div className="flex flex-wrap gap-1">
-                      {resumeData.skills.databases.map((skill) => (
-                        <span key={skill} className="px-2 py-1 bg-gray-100 rounded text-sm">
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-2">Tools</h4>
-                    <div className="flex flex-wrap gap-1">
-                      {resumeData.skills.tools.map((skill) => (
-                        <span key={skill} className="px-2 py-1 bg-gray-100 rounded text-sm">
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Projects */}
-              <div>
-                <h3 className="text-lg font-bold mb-3 text-primary">Key Projects</h3>
-                <div className="space-y-4">
-                  {resumeData.projects.map((project, index) => (
-                    <div key={index} className="border border-gray-200 rounded-lg p-4">
-                      <h4 className="font-semibold text-lg mb-1">{project.name}</h4>
-                      <p className="text-sm text-gray-600 mb-2">{project.tech}</p>
-                      <p className="text-gray-700">{project.description}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Education */}
-              <div>
-                <h3 className="text-lg font-bold mb-3 text-primary">Education</h3>
-                <div className="space-y-3">
-                  {resumeData.education.map((edu, index) => (
-                    <div key={index} className="border-l-2 border-primary pl-4">
-                      <h4 className="font-semibold">{edu.degree}</h4>
-                      <p className="text-gray-600">{edu.institution}</p>
-                      <p className="text-sm text-gray-500">{edu.period} • {edu.status}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Extra-Curricular Activities */}
-              <div>
-                <h3 className="text-lg font-bold mb-3 text-primary">Extra-Curricular Activities</h3>
-                <div className="space-y-2">
-                  {resumeData.activities.map((activity, index) => (
-                    <div key={index} className="flex items-start gap-2">
-                      <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
-                      <span className="text-gray-700">{activity}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* References */}
-              <div>
-                <h3 className="text-lg font-bold mb-3 text-primary">References</h3>
-                <div className="border-l-2 border-primary pl-4">
-                  <h4 className="font-semibold text-gray-900">{resumeData.reference.name}</h4>
-                  <p className="text-sm text-gray-600">{resumeData.reference.role}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">{resumeData.reference.phone}</p>
                 </div>
               </div>
             </div>
 
-            {/* Footer */}
-            <div className="p-6 bg-gray-50 border-t">
-              <div className="flex justify-center gap-4">
-                <button
-                  onClick={() => downloadResume('pdf')}
-                  className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
-                >
-                  <Download size={16} />
-                  Download PDF
-                </button>
-                <button
-                  onClick={() => downloadResume('docx')}
-                  className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-                >
-                  <FileText size={16} />
-                  Download DOCX
-                </button>
+            {/* Futuristic Action Footer */}
+            <div className="px-5 sm:px-7 py-4 bg-[#060b18] border-t border-white/10 shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="hidden sm:inline text-[11px] font-mono text-slate-400">
+                  Ready to share • Standard ATS-friendly export
+                </span>
+                <div className="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-end">
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => downloadResume('pdf')}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00F5D4] via-[#38BDF8] to-[#00FF87] text-slate-950 font-display font-semibold text-xs sm:text-sm shadow-[0_0_24px_rgba(0,245,212,0.28)] cursor-pointer"
+                  >
+                    <Download size={15} />
+                    <span>Download PDF</span>
+                  </motion.button>
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => downloadResume('docx')}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-white-keep font-display font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                  >
+                    <FileText size={15} />
+                    <span>Download DOCX</span>
+                  </motion.button>
+                </div>
               </div>
             </div>
           </motion.div>
-        </motion.div>
+        </motion.div>,
+        document.body
       )}
     </div>
   )

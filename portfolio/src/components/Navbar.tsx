@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion'
-import { Menu, X, ArrowUpRight, MapPin, Sun, Moon, Search } from 'lucide-react'
+import { ArrowUpRight, MapPin, Sun, Moon, Search } from 'lucide-react'
+import { navigateWithFade } from './SectionTransition'
 
 interface NavbarProps {
   isLoading?: boolean
@@ -70,19 +71,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const scrollToSection = (href: string) => {
     const targetId = href.substring(1)
-    const targetElement = document.getElementById(targetId)
-    if (targetElement) {
-      const lenis = (window as any).lenis
-      if (lenis) {
-        lenis.scrollTo(targetElement, { offset: -88, duration: 1.0 })
-      } else {
-        const offsetTop = targetElement.offsetTop - 88
-        window.scrollTo({
-          top: offsetTop,
-          behavior: 'smooth'
-        })
-      }
-    }
+    const linkLabel = navLinks.find((l) => l.href === href)?.name
+    navigateWithFade(targetId, linkLabel, -88)
     setIsOpen(false)
   }
 
@@ -197,7 +187,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Right Action: Availability beacon + Magnetic "Start a project" Pill */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-3">
             {/* Scrolled Compact Status Beacon */}
             {scrolled && (
               <div className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 [.light_&]:bg-sky-100/80 border border-white/10 [.light_&]:border-sky-300/60 text-[11px] font-display text-slate-300 [.light_&]:text-slate-700">
@@ -269,69 +259,216 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            <button
-              className="text-white [.light_&]:text-slate-900 p-2 cursor-pointer focus:outline-none"
+            {/* Animated Morphing Hamburger -> X Button */}
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.92 }}
               onClick={() => setIsOpen(!isOpen)}
-              aria-label="Toggle menu"
+              aria-label={isOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isOpen}
+              className={`relative w-9 h-9 rounded-full border flex flex-col items-center justify-center gap-[4px] cursor-pointer focus:outline-none transition-colors ${
+                isOpen
+                  ? 'bg-primary/15 border-primary/50 [.light_&]:bg-teal-100 [.light_&]:border-teal-400'
+                  : 'bg-white/5 hover:bg-white/15 border-white/10 [.light_&]:bg-sky-100/80 [.light_&]:hover:bg-sky-200/80 [.light_&]:border-sky-300/60'
+              }`}
             >
-              {isOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
+              <motion.span
+                animate={isOpen ? { rotate: 45, y: 5.5 } : { rotate: 0, y: 0 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+                className="w-4 h-[1.5px] rounded-full bg-white [.light_&]:bg-slate-900 origin-center"
+              />
+              <motion.span
+                animate={isOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
+                transition={{ duration: 0.16 }}
+                className="w-3 h-[1.5px] rounded-full bg-primary [.light_&]:bg-teal-600 origin-center"
+              />
+              <motion.span
+                animate={isOpen ? { rotate: -45, y: -5.5 } : { rotate: 0, y: 0 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+                className="w-4 h-[1.5px] rounded-full bg-white [.light_&]:bg-slate-900 origin-center"
+              />
+            </motion.button>
           </div>
         </motion.nav>
       </div>
 
-      {/* Mobile Drawer with Glass Backdrop */}
+      {/* Mobile Drawer with Dimmed Tap-Outside Backdrop & Staggered Curtain Reveal */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-            className="pointer-events-auto md:hidden mx-4 mt-2 rounded-3xl border border-white/10 [.light_&]:border-slate-300 bg-[#060812]/95 [.light_&]:bg-white/95 backdrop-blur-md p-6 shadow-2xl space-y-4"
-          >
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 [.light_&]:border-slate-200">
-              <span className="text-xs font-display uppercase tracking-widest text-slate-400">
-                Navigation
-              </span>
-              <div className="flex items-center gap-1.5 text-xs text-accent font-display">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-ping" />
-                Available for roles
+          <>
+            {/* Tap-outside backdrop */}
+            <motion.div
+              key="mobile-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              onClick={() => setIsOpen(false)}
+              className="pointer-events-auto fixed inset-0 bg-black/45 [.light_&]:bg-slate-900/20 -z-10 md:hidden"
+            />
+
+            {/* Floating Animated Drawer Card */}
+            <motion.div
+              key="mobile-drawer"
+              initial={{
+                opacity: 0,
+                y: -12,
+                scale: 0.96,
+                clipPath: 'inset(0% 0% 100% 0% round 24px)'
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                clipPath: 'inset(0% 0% 0% 0% round 24px)'
+              }}
+              exit={{
+                opacity: 0,
+                y: -10,
+                scale: 0.96,
+                clipPath: 'inset(0% 0% 100% 0% round 24px)'
+              }}
+              transition={{
+                duration: 0.34,
+                ease: [0.22, 1, 0.36, 1]
+              }}
+              className="pointer-events-auto md:hidden relative mx-4 mt-2 overflow-hidden rounded-3xl border border-white/15 [.light_&]:border-sky-300/80 bg-[#060812]/95 [.light_&]:bg-white/95 backdrop-blur-md p-5 shadow-[0_24px_60px_rgba(0,0,0,0.75)] [.light_&]:shadow-[0_20px_48px_rgba(2,132,199,0.2)] space-y-4"
+            >
+              {/* Top Cyber Gradient Accent Line */}
+              <motion.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-primary via-cyber-sky to-accent origin-left"
+              />
+
+              <div className="flex items-center justify-between pb-3 border-b border-white/10 [.light_&]:border-slate-200">
+                <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-slate-400 [.light_&]:text-slate-500">
+                  Navigation
+                </span>
+                <div className="flex items-center gap-1.5 text-xs text-accent [.light_&]:text-emerald-600 font-display font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                  Available for roles
+                </div>
               </div>
-            </div>
 
-            <div className="space-y-2">
-              {navLinks.map((link) => (
-                <button
-                  key={link.name}
-                  onClick={() => scrollToSection(link.href)}
-                  className={`block w-full text-left text-sm font-display font-medium py-2.5 px-3.5 rounded-xl transition-all cursor-pointer ${
-                    activeSection === link.id
-                      ? 'bg-white/10 text-white [.light_&]:bg-slate-200 [.light_&]:text-slate-900 font-semibold'
-                      : 'text-slate-300 [.light_&]:text-slate-600 hover:text-white [.light_&]:hover:text-slate-900 hover:bg-white/5 [.light_&]:hover:bg-slate-100'
-                  }`}
-                >
-                  <span className="flex items-center justify-between">
-                    <span>{link.name}</span>
-                    {activeSection === link.id && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_#00F5D4]" />
-                    )}
-                  </span>
-                </button>
-              ))}
-            </div>
+              <div className="space-y-2" style={{ perspective: '900px' }}>
+                {navLinks.map((link, index) => {
+                  const isActive = activeSection === link.id
+                  const subtitles: Record<string, string> = {
+                    about: 'Background & engineering focus',
+                    projects: 'Selected builds & case studies',
+                    experience: 'Innovior internship & NIBM',
+                    contact: 'Start a conversation or call'
+                  }
+                  return (
+                    <motion.button
+                      key={link.name}
+                      type="button"
+                      initial={{ opacity: 0, y: 20, rotateX: -28, scale: 0.94 }}
+                      animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                      transition={{
+                        delay: 0.08 + index * 0.075,
+                        type: 'spring',
+                        stiffness: 320,
+                        damping: 24
+                      }}
+                      whileTap={{ scale: 0.97 }}
+                      style={{ transformOrigin: 'top center' }}
+                      onClick={() => scrollToSection(link.href)}
+                      className={`group relative overflow-hidden block w-full text-left py-3 px-4 rounded-2xl transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-gradient-to-r from-primary/20 via-cyber-sky/10 to-transparent [.light_&]:from-teal-50 [.light_&]:via-sky-50 [.light_&]:to-white border border-primary/40 [.light_&]:border-teal-300 shadow-[0_0_24px_rgba(0,245,212,0.14)]'
+                          : 'bg-white/[0.03] [.light_&]:bg-sky-50/50 border border-white/[0.07] [.light_&]:border-sky-200/70 hover:bg-white/[0.07] [.light_&]:hover:bg-sky-100/70 hover:border-primary/30'
+                      }`}
+                    >
+                      {/* One-shot specular light sheen sweeping across each card on entry */}
+                      <motion.span
+                        initial={{ x: '-120%' }}
+                        animate={{ x: '220%' }}
+                        transition={{
+                          delay: 0.22 + index * 0.08,
+                          duration: 0.65,
+                          ease: [0.22, 1, 0.36, 1]
+                        }}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 [.light_&]:via-white/60 to-transparent"
+                      />
 
-            <div className="pt-3 border-t border-white/10 [.light_&]:border-slate-200">
-              <a
-                href="#contact"
-                onClick={() => setIsOpen(false)}
-                className="inline-flex items-center justify-center w-full gap-2 rounded-full bg-white hover:bg-primary text-black [.light_&]:bg-slate-900 [.light_&]:hover:bg-teal-600 [.light_&]:text-white py-2.5 text-xs font-display font-semibold transition-all shadow-md"
+                      {/* Active vertical neon rail */}
+                      {isActive && (
+                        <span className="absolute left-0 top-2.5 bottom-2.5 w-[2.5px] rounded-full bg-gradient-to-b from-primary via-cyber-sky to-accent" />
+                      )}
+
+                      <span className="relative z-10 flex items-center justify-between gap-3">
+                        <span className="flex items-center gap-3.5 min-w-0">
+                          <span
+                            className={`w-7 h-7 rounded-lg font-mono text-[10px] font-bold flex items-center justify-center shrink-0 border ${
+                              isActive
+                                ? 'bg-primary/20 border-primary/50 text-primary [.light_&]:bg-teal-100 [.light_&]:border-teal-400 [.light_&]:text-teal-800'
+                                : 'bg-white/5 border-white/10 text-slate-400 [.light_&]:bg-white [.light_&]:border-slate-200 [.light_&]:text-slate-600'
+                            }`}
+                          >
+                            0{index + 1}
+                          </span>
+                          <span className="min-w-0">
+                            <span
+                              className={`block text-sm font-display font-semibold leading-tight ${
+                                isActive
+                                  ? 'text-white [.light_&]:text-slate-950'
+                                  : 'text-slate-200 [.light_&]:text-slate-800 group-hover:text-white [.light_&]:group-hover:text-slate-950'
+                              }`}
+                            >
+                              {link.name}
+                            </span>
+                            <span className="block text-[11px] font-display text-slate-400 [.light_&]:text-slate-500 truncate mt-0.5">
+                              {subtitles[link.id] || ''}
+                            </span>
+                          </span>
+                        </span>
+
+                        <span className="flex items-center gap-2 shrink-0">
+                          {isActive && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_#00F5D4] animate-pulse" />
+                          )}
+                          <span
+                            className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                              isActive
+                                ? 'bg-primary/20 text-primary [.light_&]:bg-teal-100 [.light_&]:text-teal-700'
+                                : 'bg-white/5 text-slate-400 [.light_&]:bg-white [.light_&]:text-slate-500 group-hover:text-primary [.light_&]:group-hover:text-teal-700'
+                            }`}
+                          >
+                            <ArrowUpRight
+                              size={14}
+                              className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                            />
+                          </span>
+                        </span>
+                      </span>
+                    </motion.button>
+                  )
+                })}
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ delay: 0.28, duration: 0.24 }}
+                className="pt-3 border-t border-white/10 [.light_&]:border-slate-200"
               >
-                <span>Start a project</span>
-                <ArrowUpRight size={13} />
-              </a>
-            </div>
-          </motion.div>
+                <a
+                  href="#contact"
+                  onClick={() => setIsOpen(false)}
+                  className="inline-flex items-center justify-center w-full gap-2 rounded-full bg-white [.light_&]:bg-gradient-to-r [.light_&]:from-teal-600 [.light_&]:to-sky-600 hover:bg-primary text-black [.light_&]:text-white py-3 text-xs font-display font-semibold transition-all shadow-md"
+                >
+                  <span>Start a project</span>
+                  <ArrowUpRight size={14} />
+                </a>
+              </motion.div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

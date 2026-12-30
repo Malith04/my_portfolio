@@ -19,7 +19,7 @@ export const FooterCTA: React.FC = () => {
   }
 
   return (
-    <footer className="footer-dark relative pt-16 sm:pt-28 pb-12 sm:pb-16 px-4 overflow-hidden border-t border-white/10 bg-[#060810] transition-colors duration-300">
+    <footer className="footer-dark relative pt-16 sm:pt-24 pb-5 sm:pb-6 px-4 overflow-hidden border-t border-white/10 bg-[#060810] transition-colors duration-300">
       {/* Background ambient lighting */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-64 bg-gradient-to-b from-primary/10 via-secondary/5 to-transparent blur-3xl pointer-events-none" />
 
@@ -91,7 +91,7 @@ export const FooterCTA: React.FC = () => {
           <div className="flex flex-col items-center text-center space-y-4">
             <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-primary/50 shadow-[0_0_25px_rgba(0,245,212,0.3)]">
               <img
-                src="/images/hero-profile.jpg"
+                src="/images/hero-profile.jpg?v=2"
                 alt="Malith Rajamanthri"
                 className="w-full h-full object-cover object-[50%_15%]"
               />
@@ -199,7 +199,7 @@ export const FooterCTA: React.FC = () => {
         </div>
 
         {/* Bottom Credits */}
-        <div className="pt-8 border-t border-white/10 [.light_&]:!border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-display text-slate-400 [.light_&]:!text-slate-400">
+        <div className="pt-5 border-t border-white/10 [.light_&]:!border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-display text-slate-400 [.light_&]:!text-slate-400">
           <p>
             © {new Date().getFullYear()} Malith Rajamanthri. All rights reserved.
           </p>

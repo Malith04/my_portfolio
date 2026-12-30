@@ -12,21 +12,21 @@ export const AnimatedSectionHeader: React.FC<AnimatedSectionHeaderProps> = ({
 }) => {
   const ref = useRef<HTMLDivElement>(null)
 
-  // Scroll-linked animation matching the "Engineering that drives real impact" entrance
+  // Smooth scroll-linked entrance keeping headers clearly visible as they lead cards below
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start 92%', 'center 52%']
+    offset: ['start 96%', 'start 72%']
   })
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
+    stiffness: 120,
     damping: 26,
     restDelta: 0.001
   })
 
-  // Header entrance: slides up smoothly and fades in as you scroll
-  const y = useTransform(smoothProgress, [0, 1], [35, 0])
-  const opacity = useTransform(smoothProgress, [0, 0.75], [0, 1])
+  // Crisp subtle vertical settle; opacity starts slightly visible so titles never lag behind cards
+  const y = useTransform(smoothProgress, [0, 1], [24, 0])
+  const opacity = useTransform(smoothProgress, [0, 0.6], [0.25, 1])
 
   return (
     <motion.div ref={ref} style={{ y, opacity }} className={className}>

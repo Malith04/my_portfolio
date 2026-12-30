@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
+import SplitText from './SplitText'
 import { Plus, Minus, Code2, Palette, Gauge, Network, CheckCircle2, ArrowRight } from 'lucide-react'
 
 interface ServiceItem {
@@ -103,8 +104,9 @@ export const ServicesAccordion: React.FC = () => {
               </p>
             </div>
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-semibold tracking-tight text-white [.light_&]:text-slate-900 leading-[1.1]">
-              Expertise to ship <br className="hidden sm:inline" />
-              <span className="text-gradient">quality products</span>.
+              <SplitText tag="span" text="Expertise to ship" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="left" rootMargin="-60px" />
+              <br className="hidden sm:inline" />
+              <SplitText tag="span" text="quality products" charClassName="text-gradient" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="left" rootMargin="-60px" />.
             </h2>
           </div>
           <p className="text-slate-300 [.light_&]:text-slate-600 font-display text-sm md:text-base max-w-md leading-relaxed">

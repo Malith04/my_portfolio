@@ -118,7 +118,7 @@ const ElectricProfileCard: React.FC<ElectricProfileCardProps> = ({
                 style={{ transform: 'translateZ(15px)' }}
               >
                 <img
-                  src="/images/hero-profile.jpg"
+                  src="/images/hero-profile.jpg?v=2"
                   alt="Malith Rajamanthri"
                   className="w-full h-full object-cover object-center scale-[1.02] transition-transform duration-500 ease-out"
                 />
@@ -191,7 +191,7 @@ const ElectricProfileCard: React.FC<ElectricProfileCardProps> = ({
                     <div className="w-16 h-16 rounded-full p-[2px] bg-gradient-to-tr from-primary via-white to-secondary shadow-[0_0_16px_rgba(0,245,212,0.4)]">
                       <div className="w-full h-full rounded-full overflow-hidden bg-black">
                         <img
-                          src="/images/hero-profile.jpg"
+                          src="/images/hero-profile.jpg?v=2"
                           alt="Malith"
                           className="w-full h-full object-cover"
                         />

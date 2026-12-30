@@ -269,6 +269,11 @@ const ActionButton = () => {
   const startDrag = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest('button, a, input')) return
     e.preventDefault()
+    try {
+      ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+    } catch {
+      // Ignore pointer capture errors
+    }
     interactionRef.current = {
       type: 'drag',
       startX: e.clientX,
@@ -283,6 +288,11 @@ const ActionButton = () => {
   const startResize = (dir: string) => (e: React.PointerEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    try {
+      ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+    } catch {
+      // Ignore pointer capture errors
+    }
     interactionRef.current = {
       type: 'resize',
       dir,
@@ -594,20 +604,21 @@ const ActionButton = () => {
               width: windowSize.w,
               height: windowSize.h
             }}
+            data-lenis-prevent
             className="fixed z-50 flex flex-col overflow-hidden rounded-3xl border border-[#38BDF8]/30 [.light_&]:border-slate-300 bg-[#060b18]/95 [.light_&]:bg-white/95 backdrop-blur-md shadow-[0_25px_70px_rgba(0,0,0,0.85),0_0_40px_rgba(56,189,248,0.16)] [.light_&]:shadow-2xl [.light_&]:text-slate-900"
           >
             {/* Edge & Corner Resize Handles */}
-            <div onPointerDown={startResize('n')} className="absolute top-0 left-3 right-3 h-1.5 cursor-ns-resize z-30" />
-            <div onPointerDown={startResize('s')} className="absolute bottom-0 left-3 right-3 h-1.5 cursor-ns-resize z-30" />
-            <div onPointerDown={startResize('w')} className="absolute left-0 top-3 bottom-3 w-1.5 cursor-ew-resize z-30" />
-            <div onPointerDown={startResize('e')} className="absolute right-0 top-3 bottom-3 w-1.5 cursor-ew-resize z-30" />
-            <div onPointerDown={startResize('nw')} className="absolute top-0 left-0 w-3.5 h-3.5 cursor-nwse-resize z-40" />
-            <div onPointerDown={startResize('ne')} className="absolute top-0 right-0 w-3.5 h-3.5 cursor-nesw-resize z-40" />
-            <div onPointerDown={startResize('sw')} className="absolute bottom-0 left-0 w-3.5 h-3.5 cursor-nesw-resize z-40" />
+            <div onPointerDown={startResize('n')} className="absolute top-0 left-3 right-3 h-2 cursor-ns-resize touch-none z-30" />
+            <div onPointerDown={startResize('s')} className="absolute bottom-0 left-3 right-3 h-2 cursor-ns-resize touch-none z-30" />
+            <div onPointerDown={startResize('w')} className="absolute left-0 top-3 bottom-3 w-2 cursor-ew-resize touch-none z-30" />
+            <div onPointerDown={startResize('e')} className="absolute right-0 top-3 bottom-3 w-2 cursor-ew-resize touch-none z-30" />
+            <div onPointerDown={startResize('nw')} className="absolute top-0 left-0 w-4 h-4 cursor-nwse-resize touch-none z-40" />
+            <div onPointerDown={startResize('ne')} className="absolute top-0 right-0 w-4 h-4 cursor-nesw-resize touch-none z-40" />
+            <div onPointerDown={startResize('sw')} className="absolute bottom-0 left-0 w-4 h-4 cursor-nesw-resize touch-none z-40" />
             <div
               onPointerDown={startResize('se')}
               title="Drag to resize"
-              className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize z-40 flex items-end justify-end p-1"
+              className="absolute bottom-0 right-0 w-5 h-5 cursor-nwse-resize touch-none z-40 flex items-end justify-end p-1"
             >
               <span className="w-2 h-2 border-r-2 border-b-2 border-[#00F5D4]/60 [.light_&]:border-teal-600/60 rounded-br-[2px]" />
             </div>
@@ -619,8 +630,12 @@ const ActionButton = () => {
             <div
               onPointerDown={startDrag}
               title="Drag to move window"
-              className="flex items-center justify-between px-4 py-3 border-b border-white/10 [.light_&]:border-slate-200 bg-gradient-to-r from-[#38BDF8]/10 via-transparent to-[#00F5D4]/10 [.light_&]:bg-slate-50 cursor-grab active:cursor-grabbing select-none"
+              className="relative flex flex-col px-4 py-3 border-b border-white/10 [.light_&]:border-slate-200 bg-gradient-to-r from-[#38BDF8]/10 via-transparent to-[#00F5D4]/10 [.light_&]:bg-slate-50 cursor-grab active:cursor-grabbing select-none touch-none"
             >
+              {/* Mobile-only drag handle pill (hidden on desktop) */}
+              <div className="sm:hidden w-10 h-1 rounded-full bg-white/30 [.light_&]:bg-slate-400/60 mx-auto mb-2 pointer-events-none" />
+
+              <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00F5D4] via-[#38BDF8] to-[#00FF87] p-[1.5px] flex-shrink-0 shadow-[0_0_15px_rgba(0,245,212,0.35)]">
                   <div className="w-full h-full rounded-[10px] bg-[#060b18] [.light_&]:bg-white flex items-center justify-center text-[#00F5D4] [.light_&]:text-teal-700">
@@ -691,6 +706,7 @@ const ActionButton = () => {
                   <X size={17} />
                 </button>
               </div>
+              </div>
             </div>
 
             {/* Body: Chat History Drawer OR Active Conversation */}
@@ -727,7 +743,7 @@ const ActionButton = () => {
                           onClick={() => selectSession(session.id)}
                           className={`group flex items-center justify-between gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
                             isCurrent
-                              ? 'bg-[#00F5D4]/12 border-[#00F5D4]/50 [.light_&]:bg-teal-50 [.light_&]:border-teal-400'
+                              ? 'bg-[#00F5D4]/15 border-[#00F5D4]/50 [.light_&]:bg-teal-50 [.light_&]:border-teal-400'
                               : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10 [.light_&]:bg-slate-50 [.light_&]:hover:bg-slate-100 [.light_&]:border-slate-200'
                           }`}
                         >

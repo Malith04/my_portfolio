@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import AnimatedSectionHeader from './AnimatedSectionHeader'
+import SplitText from './SplitText'
+import ActivityRibbon, { type ActivityPoint } from './ActivityRibbon'
 import { Github, GitBranch, Star, Users, Calendar, TrendingUp, Code, Coffee, GitCommitHorizontal, Sparkles, ExternalLink } from 'lucide-react'
 
 const GITHUB_USERNAME = 'Malith04'
-const CACHE_KEY = `github_stats_v3_${GITHUB_USERNAME}`
+const CACHE_KEY = `github_stats_v5_${GITHUB_USERNAME}`
 const CACHE_TTL_MS = 10 * 60 * 1000 // 10 minutes
 
 interface LanguageItem {
@@ -35,6 +37,7 @@ interface GitHubStatsData {
   longestStreak: number
   currentStreak: number
   activityData: DayActivity[]
+  ribbonData?: ActivityPoint[]
   languages: LanguageItem[]
   latestActivity?: LatestActivity | null
   isLive: boolean
@@ -203,6 +206,10 @@ const GitHubStats = () => {
         let longestStreak = DEFAULT_DATA.longestStreak
         let currentStreak = DEFAULT_DATA.currentStreak
         let activityData = DEFAULT_DATA.activityData
+        let ribbonData: ActivityPoint[] = DEFAULT_DATA.activityData.map((d) => ({
+          label: d.day,
+          value: d.commits
+        }))
 
         if (contribRes.ok) {
           const contribJson: {
@@ -237,6 +244,22 @@ const GitHubStats = () => {
                   commits: d.count
                 }
               })
+
+              // Aggregate the current year's contributions by month for the ActivityRibbon scrubber
+              const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+              const currentMonthIdx = now.getMonth()
+              const monthTotals = new Array(currentMonthIdx + 1).fill(0)
+              for (const d of upToToday) {
+                const year = Number(d.date.slice(0, 4))
+                const month = Number(d.date.slice(5, 7)) - 1
+                if (year === currentYear && month >= 0 && month <= currentMonthIdx) {
+                  monthTotals[month] += d.count
+                }
+              }
+              ribbonData = monthTotals.map((total, idx) => ({
+                label: monthNames[idx],
+                value: total
+              }))
             }
           }
         }
@@ -290,6 +313,7 @@ const GitHubStats = () => {
           longestStreak,
           currentStreak,
           activityData,
+          ribbonData,
           languages,
           latestActivity,
           isLive: true
@@ -318,8 +342,6 @@ const GitHubStats = () => {
       cancelled = true
     }
   }, [])
-
-  const maxWeeklyCommits = Math.max(1, ...data.activityData.map((d) => d.commits))
 
   const statCards = [
     {
@@ -364,94 +386,75 @@ const GitHubStats = () => {
             )}
           </div>
           <h2 className="section-title text-white text-3xl sm:text-4xl md:text-5xl font-display font-semibold tracking-tight">
-            GitHub <span className="text-gradient">Statistics</span>
+            <SplitText tag="span" text="GitHub" className="mr-[0.28em]" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
+            <SplitText tag="span" text="Statistics" charClassName="text-gradient" effect="rise" splitType="chars" delay={30} duration={0.85} hoverEffect="lift" textAlign="center" rootMargin="-60px" />
           </h2>
           <p className="text-slate-300 mt-4 max-w-2xl mx-auto font-display text-sm sm:text-base leading-relaxed">
             Real-time insights into my coding journey and contribution patterns
           </p>
         </AnimatedSectionHeader>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6 mb-12">
-          {statCards.map((stat, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.08 }}
-              whileHover={{ y: -5, scale: 1.02 }}
-              className="surface-card p-4 sm:p-6 text-center hover:shadow-xl transition-all group"
-            >
-              <div className={`w-11 h-11 sm:w-14 sm:h-14 mx-auto mb-3 sm:mb-4 rounded-xl sm:rounded-2xl ${stat.bgColor} flex items-center justify-center shadow-lg transition-transform group-hover:scale-110`}>
-                {stat.icon}
-              </div>
-              <div className="text-3xl font-display font-bold text-white mb-2">
-                {isLoading ? (
-                  <div className="h-8 w-16 mx-auto bg-slate-700/60 rounded animate-pulse" />
-                ) : (
-                  <motion.span
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    {stat.value}
-                  </motion.span>
-                )}
-              </div>
-              <p className="text-slate-400 text-sm">{stat.label}</p>
-            </motion.div>
-          ))}
-        </div>
-
         <div className="grid lg:grid-cols-2 gap-8">
-          {/* Contribution Activity */}
+          {/* Unified Contribution Activity & Key GitHub Stats */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="surface-card p-6"
+            className="surface-card p-6 flex flex-col justify-between"
           >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center">
-                <Calendar className="text-green-400" size={20} />
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center">
+                  <Calendar className="text-green-400" size={20} />
+                </div>
+                <div>
+                  <h3 className="text-xl font-display font-semibold text-white">Yearly Contributions</h3>
+                  <p className="text-slate-400 text-sm">Hover or drag across the curve to inspect each month</p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-xl font-display font-semibold text-white">Weekly Activity</h3>
-                <p className="text-slate-400 text-sm">Contributions over the last 7 days</p>
-              </div>
+
+              <ActivityRibbon
+                label={`Monthly activity (${new Date().getFullYear()})`}
+                unit="contributions"
+                data={
+                  data.ribbonData && data.ribbonData.length > 0
+                    ? data.ribbonData
+                    : data.activityData.map((d) => ({ label: d.day, value: d.commits }))
+                }
+                width="100%"
+                height={145}
+                className="activity-ribbon--embedded"
+              />
             </div>
 
-            <div className="space-y-4">
-              {data.activityData.map((day, index) => (
-                <div key={`${day.day}-${index}`} className="flex items-center gap-4">
-                  <span className="text-slate-400 text-sm w-8">{day.day}</span>
-                  <div className="flex-1 h-6 bg-slate-800 [.light_&]:bg-slate-200 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${(day.commits / maxWeeklyCommits) * 100}%` }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.08, duration: 0.6 }}
-                      className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full"
-                    />
+            {/* Unified Stats Strip inside ActivityRibbon Panel */}
+            <div className="grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/10">
+              {statCards.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-xl bg-white/[0.03] [.light_&]:bg-sky-50/70 border border-white/[0.07] [.light_&]:border-sky-200/70 p-2.5 sm:p-3 text-center"
+                >
+                  <div className="text-lg sm:text-xl font-display font-bold text-white leading-tight">
+                    {isLoading ? (
+                      <div className="h-5 w-10 mx-auto bg-slate-700/60 rounded animate-pulse" />
+                    ) : (
+                      stat.value
+                    )}
                   </div>
-                  <span className="text-green-400 [.light_&]:text-emerald-600 text-sm font-medium w-8 text-right">{day.commits}</span>
+                  <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">{stat.label}</div>
                 </div>
               ))}
-            </div>
-
-            <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-white/10">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-400">{data.contributionsThisYear}</div>
-                <div className="text-xs text-slate-400">This Year</div>
+              <div className="rounded-xl bg-white/[0.03] [.light_&]:bg-sky-50/70 border border-white/[0.07] [.light_&]:border-sky-200/70 p-2.5 sm:p-3 text-center">
+                <div className="text-lg sm:text-xl font-display font-bold text-orange-400 leading-tight">
+                  {data.longestStreak}
+                </div>
+                <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Longest Streak</div>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-orange-400">{data.longestStreak}</div>
-                <div className="text-xs text-slate-400">Longest Streak</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-400">{data.currentStreak}</div>
-                <div className="text-xs text-slate-400">Current Streak</div>
+              <div className="rounded-xl bg-white/[0.03] [.light_&]:bg-sky-50/70 border border-white/[0.07] [.light_&]:border-sky-200/70 p-2.5 sm:p-3 text-center">
+                <div className="text-lg sm:text-xl font-display font-bold text-blue-400 leading-tight">
+                  {data.currentStreak}
+                </div>
+                <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Current Streak</div>
               </div>
             </div>
           </motion.div>
